@@ -1,15 +1,15 @@
 codice: IDL001
-titolo: Trilocale ristrutturato con terrazzo
+titolo: Bilocale ristrutturato
 tipo: Trilocale
-prezzo: € 185.000
-mq: 95
-locali: 3
-bagni: 2
-piano: Primo
-ascensore: sì
-classe_energetica: C
-terrazzo: sì
+prezzo: € 250.000
+mq: 80
+locali: 2
+bagni: 1
+piano: Secondo piano
+ascensore: no
+classe_energetica: D
+terrazzo: no
 posto_auto: sì
-zona: Centro storico
+zona: Quartiere Stuoie
 ---
-Luminoso trilocale al primo piano...
+Luminoso bilocale al secondo piano, privo di ascensore, in zona comoda, bla bla bla
