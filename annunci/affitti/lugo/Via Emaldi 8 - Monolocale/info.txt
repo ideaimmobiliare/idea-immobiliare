@@ -1,10 +1,15 @@
-sottotitolo: Monolocale 35 mq, arredato, posto auto
-prezzo: € 450/mese
-indirizzo: Via Emaldi 8, Lugo (RA)
-classe_energetica: E
-mq: 35
-camere: 1
+codice: IDL001
+titolo: Trilocale ristrutturato con terrazzo
+tipo: Trilocale
+prezzo: € 185.000
+mq: 95
+locali: 3
+bagni: 2
+piano: Primo
+ascensore: sì
+classe_energetica: C
+terrazzo: sì
+posto_auto: sì
+zona: Centro storico
 ---
-Monolocale arredato ideale per studenti o lavoratori. Composto da zona giorno con angolo cottura attrezzato, zona notte e bagno con doccia.
-
-Incluso posto auto nel cortile condominiale. Spese condominiali contenute. Disponibile da subito.
+Luminoso trilocale al primo piano...
