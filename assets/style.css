@@ -561,3 +561,39 @@ ul,ol{list-style:none}
   body{background:#fff}
   .card-immobile{break-inside:avoid}
 }
+
+/* --- Policy pages --- */
+.policy-block{
+  margin-bottom:40px;padding-bottom:40px;
+  border-bottom:1px solid var(--divider);
+}
+.policy-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.policy-block p{color:var(--text-secondary);margin-bottom:12px;line-height:1.75}
+.policy-block p:last-child{margin-bottom:0}
+.policy-h2{
+  font-family:var(--font-display);font-size:1.2rem;font-weight:600;
+  color:var(--text-primary);margin-bottom:14px;
+}
+.policy-h3{
+  font-size:.9rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--text-secondary);margin-bottom:10px;
+}
+.policy-list{
+  list-style:disc;padding-left:20px;color:var(--text-secondary);
+  display:flex;flex-direction:column;gap:6px;margin-bottom:12px;line-height:1.75;
+}
+.policy-list li{padding-left:4px}
+.policy-table{
+  width:100%;border-collapse:collapse;font-size:.875rem;
+  color:var(--text-secondary);margin-bottom:12px;
+}
+.policy-table th{
+  text-align:left;padding:10px 12px;background:var(--bg-elev);
+  font-weight:600;color:var(--text-primary);border-bottom:2px solid var(--divider-strong);
+  font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;
+}
+.policy-table td{
+  padding:10px 12px;border-bottom:1px solid var(--divider);vertical-align:top;
+  line-height:1.6;
+}
+.policy-table tr:last-child td{border-bottom:none}

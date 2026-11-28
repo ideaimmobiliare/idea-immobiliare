@@ -2594,27 +2594,154 @@ function renderInfo() {
 }
 
 function renderPolicy(kind) {
-  const title = kind === 'privacy' ? 'Privacy Policy' : 'Cookie Policy';
-  return `
+  if (kind === 'privacy') {
+    return `
     <section class="page-intro">
       <div class="container">
-        <div class="eyebrow">Informativa</div>
-        <h1>${title}</h1>
-        <p>Documento in fase di preparazione. Verrà pubblicato a breve conformemente al GDPR e alla normativa italiana vigente.</p>
+        <div class="eyebrow">Informativa Legale</div>
+        <h1>Privacy Policy</h1>
+        <p>Informativa sul trattamento dei dati personali ai sensi dell'art. 13 del Regolamento UE 2016/679 (GDPR) e del D.Lgs. 196/2003.</p>
       </div>
     </section>
     <section class="section">
-      <div class="container">
-        <p style="color:var(--text-secondary);max-width:680px">
-          Per qualsiasi richiesta in merito al trattamento dei dati personali raccolti tramite questo sito,
-          è possibile contattare l'agenzia all'indirizzo
-          <a href="mailto:ideaimmobiliare2@gmail.com" style="color:var(--accent)">ideaimmobiliare2@gmail.com</a>
-          o telefonicamente al numero
-          <a href="tel:+390545273670" style="color:var(--accent)">0545 27367</a>.
-        </p>
+      <div class="container" style="max-width:760px">
+
+        <div class="policy-block">
+          <h2 class="policy-h2">1. Titolare del Trattamento</h2>
+          <p>Il Titolare del trattamento dei dati personali è:</p>
+          <p><strong>Idea Immobiliare di Mordini Fabrizio</strong><br>
+          Viale Dante 13, 48022 Lugo (RA)<br>
+          P. IVA: 02020800399<br>
+          Email: <a href="mailto:ideaimmobiliare2@gmail.com">ideaimmobiliare2@gmail.com</a><br>
+          Tel: <a href="tel:+390545273670">0545 27367</a></p>
+        </div>
+
+        <div class="policy-block">
+          <h2 class="policy-h2">2. Tipologie di Dati Raccolti</h2>
+          <p>Tramite questo sito vengono raccolti i seguenti dati personali:</p>
+          <ul class="policy-list">
+            <li><strong>Dati di navigazione</strong> — indirizzo IP, tipo di browser, pagine visitate, orario di accesso. Raccolti automaticamente dai sistemi informatici del sito per finalità di sicurezza e analisi statistica aggregata.</li>
+            <li><strong>Dati forniti volontariamente</strong> — nome, cognome, indirizzo email, numero di telefono e messaggio inseriti nel modulo di contatto. Trattati esclusivamente per rispondere alla richiesta dell'utente.</li>
+          </ul>
+        </div>
+
+        <div class="policy-block">
+          <h2 class="policy-h2">3. Finalità e Base Giuridica del Trattamento</h2>
+          <table class="policy-table">
+            <thead><tr><th>Finalità</th><th>Base giuridica</th></tr></thead>
+            <tbody>
+              <tr><td>Rispondere alle richieste di contatto e informazioni</td><td>Esecuzione di misure precontrattuali (art. 6, par. 1, lett. b GDPR)</td></tr>
+              <tr><td>Adempimento di obblighi di legge</td><td>Obbligo legale (art. 6, par. 1, lett. c GDPR)</td></tr>
+              <tr><td>Miglioramento e sicurezza del sito (dati di navigazione aggregati)</td><td>Legittimo interesse del Titolare (art. 6, par. 1, lett. f GDPR)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="policy-block">
+          <h2 class="policy-h2">4. Modalità di Trattamento e Conservazione</h2>
+          <p>I dati sono trattati con strumenti informatici, nel rispetto delle misure di sicurezza previste dall'art. 32 GDPR. I dati di contatto vengono conservati per il tempo strettamente necessario a soddisfare la richiesta e, successivamente, per il periodo imposto da obblighi di legge (di norma 10 anni per la documentazione contabile). I dati di navigazione sono conservati per un massimo di 12 mesi.</p>
+        </div>
+
+        <div class="policy-block">
+          <h2 class="policy-h2">5. Comunicazione e Diffusione dei Dati</h2>
+          <p>I dati non vengono diffusi. Possono essere comunicati a soggetti terzi solo nei seguenti casi:</p>
+          <ul class="policy-list">
+            <li>Fornitori di servizi tecnici (hosting, posta elettronica) che operano come Responsabili del trattamento ex art. 28 GDPR;</li>
+            <li>Autorità competenti, ove richiesto dalla legge.</li>
+          </ul>
+        </div>
+
+        <div class="policy-block">
+          <h2 class="policy-h2">6. Trasferimento verso Paesi Terzi</h2>
+          <p>I dati non vengono trasferiti verso Paesi al di fuori dell'Unione Europea o dello Spazio Economico Europeo, salvo nel caso in cui il servizio di posta elettronica o hosting utilizzato abbia server in Paesi che garantiscono un livello di protezione adeguato ai sensi delle decisioni della Commissione Europea.</p>
+        </div>
+
+        <div class="policy-block">
+          <h2 class="policy-h2">7. Diritti dell'Interessato</h2>
+          <p>Ai sensi degli artt. 15–22 GDPR, l'interessato ha il diritto di:</p>
+          <ul class="policy-list">
+            <li>Accedere ai propri dati personali (art. 15);</li>
+            <li>Ottenerne la rettifica (art. 16) o la cancellazione (art. 17);</li>
+            <li>Richiedere la limitazione del trattamento (art. 18);</li>
+            <li>Opporsi al trattamento (art. 21);</li>
+            <li>Richiedere la portabilità dei dati (art. 20);</li>
+            <li>Proporre reclamo al Garante per la Protezione dei Dati Personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a>).</li>
+          </ul>
+          <p>Per esercitare i propri diritti è possibile scrivere a <a href="mailto:ideaimmobiliare2@gmail.com">ideaimmobiliare2@gmail.com</a>.</p>
+        </div>
+
+        <div class="policy-block">
+          <h2 class="policy-h2">8. Aggiornamenti</h2>
+          <p>La presente informativa è aggiornata al <strong>28 novembre 2024</strong>. Il Titolare si riserva di modificarla in qualsiasi momento, pubblicando la versione aggiornata su questa pagina.</p>
+        </div>
+
       </div>
     </section>
   `;
+  } else {
+    return `
+    <section class="page-intro">
+      <div class="container">
+        <div class="eyebrow">Informativa Legale</div>
+        <h1>Cookie Policy</h1>
+        <p>Informativa sull'uso dei cookie ai sensi dell'art. 122 del D.Lgs. 196/2003 e del Provvedimento del Garante dell'8 maggio 2014.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container" style="max-width:760px">
+
+        <div class="policy-block">
+          <h2 class="policy-h2">1. Cosa sono i cookie</h2>
+          <p>I cookie sono piccoli file di testo che i siti visitati inviano al browser dell'utente, dove vengono memorizzati prima di essere ritrasmessi al sito alla visita successiva. Permettono al sito di riconoscere il dispositivo e memorizzare alcune preferenze.</p>
+        </div>
+
+        <div class="policy-block">
+          <h2 class="policy-h2">2. Tipologie di cookie utilizzati</h2>
+
+          <h3 class="policy-h3">Cookie tecnici (necessari)</h3>
+          <p>Questi cookie sono indispensabili per il corretto funzionamento del sito. Non richiedono il consenso dell'utente ai sensi dell'art. 122, comma 1, D.Lgs. 196/2003.</p>
+          <table class="policy-table">
+            <thead><tr><th>Nome</th><th>Durata</th><th>Finalità</th></tr></thead>
+            <tbody>
+              <tr><td>Preferenze di sessione</td><td>Sessione</td><td>Mantiene le preferenze di navigazione durante la visita</td></tr>
+            </tbody>
+          </table>
+
+          <h3 class="policy-h3" style="margin-top:20px">Cookie analitici di terze parti</h3>
+          <p>Il sito non utilizza attualmente cookie analitici o di profilazione di terze parti. Qualora in futuro venissero integrati servizi come Google Analytics, la presente policy sarà aggiornata e sarà richiesto il consenso ove previsto dalla normativa.</p>
+
+          <h3 class="policy-h3" style="margin-top:20px">Cookie di terze parti — Google Maps</h3>
+          <p>La pagina Contatti integra una mappa di Google Maps. Visualizzando la mappa, Google può impostare propri cookie per le finalità indicate nella <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy di Google</a>. L'utente può evitare l'impostazione di tali cookie non interagendo con la mappa.</p>
+        </div>
+
+        <div class="policy-block">
+          <h2 class="policy-h2">3. Come gestire i cookie</h2>
+          <p>L'utente può controllare e/o eliminare i cookie tramite le impostazioni del proprio browser:</p>
+          <ul class="policy-list">
+            <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener">Google Chrome</a></li>
+            <li><a href="https://support.mozilla.org/it/kb/protezione-antitracciamento-avanzata-firefox" target="_blank" rel="noopener">Mozilla Firefox</a></li>
+            <li><a href="https://support.apple.com/it-it/guide/safari/sfri11471/mac" target="_blank" rel="noopener">Apple Safari</a></li>
+            <li><a href="https://support.microsoft.com/it-it/windows/eliminare-e-gestire-i-cookie-168dab11-0753-043d-7c16-ede5947fc64d" target="_blank" rel="noopener">Microsoft Edge</a></li>
+          </ul>
+          <p>La disabilitazione dei soli cookie tecnici potrebbe compromettere alcune funzionalità del sito.</p>
+        </div>
+
+        <div class="policy-block">
+          <h2 class="policy-h2">4. Titolare del Trattamento</h2>
+          <p><strong>Idea Immobiliare di Mordini Fabrizio</strong><br>
+          Viale Dante 13, 48022 Lugo (RA) — Email: <a href="mailto:ideaimmobiliare2@gmail.com">ideaimmobiliare2@gmail.com</a></p>
+          <p>Per qualsiasi richiesta relativa ai cookie è possibile contattare il Titolare all'indirizzo email sopra indicato.</p>
+        </div>
+
+        <div class="policy-block">
+          <h2 class="policy-h2">5. Aggiornamenti</h2>
+          <p>La presente Cookie Policy è aggiornata al <strong>28 novembre 2024</strong>. Il Titolare si riserva di aggiornarla in qualsiasi momento.</p>
+        </div>
+
+      </div>
+    </section>
+  `;
+  }
 }
 
 function renderNotFound() {
