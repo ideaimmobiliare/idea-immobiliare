@@ -193,6 +193,8 @@ annunci/
 
 Questo è il flusso da seguire ogni volta che si aggiunge o modifica qualcosa:
 
+**0.** Prima di tutto, apri **GitHub Desktop** e clicca **Fetch origin** oppure **Pull origin** in alto — questo scarica le ultime modifiche fatte dagli altri e aggiorna la tua cartella locale. In questo modo sei sicuro di partire dalla versione più recente e non rischii conflitti se qualcun altro ha aggiunto un annuncio nel frattempo.
+
 **1.** Aggiungi/modifica le cartelle come spiegato sopra
 
 **2.** Apri **GitHub Desktop** — vedrai i file modificati nella colonna sinistra
@@ -261,4 +263,4 @@ Per far lavorare anche un secondo collaboratore:
 
 Da quel momento entrambi possono aggiungere annunci dai rispettivi PC.
 
-> **Consiglio**: evitate di lavorare sugli stessi file contemporaneamente. Finite un'operazione ciascuno prima di iniziare la prossima, per evitare conflitti.
+> **Regola fondamentale — Pull prima di iniziare**: ogni volta che si apre GitHub Desktop per lavorare, la prima cosa da fare è cliccare **Fetch origin** / **Pull origin**. Questo aggiorna la cartella locale con le ultime modifiche caricate dagli altri. Solo dopo aver fatto Pull si crea la nuova cartella dell'annuncio, si fa Commit e infine Push. Così si evitano conflitti anche se padre e collega lavorano in giorni diversi.
