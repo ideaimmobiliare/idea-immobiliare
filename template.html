@@ -2024,18 +2024,25 @@ function renderListaComuni(scopo) {
     : 'Immobili in affitto nei comuni della Bassa Romagna. Scegli la zona per esplorare le disponibilità.';
   // filter comuni with at least 1 immobile for that scopo
   const comuniAttivi = COMUNI.filter(c => countByScopoComune(scopo, c.slug) > 0);
-  const cards = comuniAttivi.map((c, i) => `
-    <a href="#/${scopo === 'vendita' ? 'vendite' : 'affitti'}/${c.slug}" class="comune-card reveal" style="transition-delay:${i * 50}ms">
+  const cards = comuniAttivi.map((c, i) => {
+    const imgField = scopo === 'vendita' ? c.imgVendite : c.imgAffitti;
+    const bgStyle = imgField
+      ? `background-image: linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.55)), url(${imgField}); background-size: cover; background-position: center; color: #fff;`
+      : '';
+    const countStyle = imgField ? 'color: rgba(255,255,255,0.85);' : '';
+    return `
+    <a href="#/${scopo === 'vendita' ? 'vendite' : 'affitti'}/${c.slug}" class="comune-card reveal" style="transition-delay:${i * 50}ms;${bgStyle}">
       <div>
         <div class="comune-name">${c.nome}</div>
-        <div class="comune-sub">${c.sub}</div>
+        <div class="comune-sub" style="${imgField ? 'color:rgba(255,255,255,0.7)' : ''}">${c.sub}</div>
       </div>
-      <div class="comune-count">
+      <div class="comune-count" style="${countStyle}">
         ${countByScopoComune(scopo, c.slug)} immobil${countByScopoComune(scopo, c.slug) === 1 ? 'e' : 'i'}
         <span class="arr">→</span>
       </div>
     </a>
-  `).join('');
+  `;
+  }).join('');
 
   return `
     <section class="page-intro">

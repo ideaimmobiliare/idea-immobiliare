@@ -13,7 +13,7 @@ import unicodedata
 from pathlib import Path
 from datetime import datetime
 
-# ─── Configurazione ──────────────────────────────────────────────
+# --- Configurazione ---------------------------------------------------
 
 SITE_TITLE   = "Idea Immobiliare"
 SITE_OWNER   = "di Mordini Fabrizio"
@@ -22,12 +22,12 @@ CONTACT_ADDRESS = "Via Alberto Acquacalda 6/6, 48022 Lugo (RA)"
 CONTACT_EMAIL   = "ideaimmobiliare2@gmail.com"
 CONTACT_PHONE   = "0545 27367"
 CONTACT_MOBILE  = "335 812 7996"
-CONTACT_HOURS   = "Lun–Ven 9:00–13:00 / 15:00–19:00 · Sab 9:00–13:00"
+CONTACT_HOURS   = "Lun-Ven 9:00-13:00 / 15:00-19:00 · Sab 9:00-13:00"
 
 # Coordinate centro ufficio (per mappa Info)
 OFFICE_COORDS = [44.4229, 11.9048]
 
-# Coordinate fallback per comune-slug → [lat, lng]
+# Coordinate fallback per comune-slug -> [lat, lng]
 COMUNI_COORDS = {
     "lugo":          [44.4208, 11.9103],
     "bagnacavallo":  [44.4139, 11.9722],
@@ -40,7 +40,7 @@ COMUNI_COORDS = {
     "ravenna":       [44.4175, 12.1983],
 }
 
-# Nome visualizzato per comune-slug (sovrascrive il title-case automatico)
+# Nome visualizzato per comune-slug
 COMUNI_NOMI = {
     "lugo":          "Lugo",
     "bagnacavallo":  "Bagnacavallo",
@@ -55,13 +55,12 @@ COMUNI_NOMI = {
 
 ANNUNCI_DIR  = Path("annunci")
 OUTPUT_DIR   = Path("docs")
-ASSETS_DIR   = Path("assets")       # contiene logo.jpg
-NUM_EVIDENZA = 4                     # card in evidenza nella Home
+ASSETS_DIR   = Path("assets")
 IMAGE_EXTS   = {'.jpg', '.jpeg', '.png', '.webp'}
-RAGGIO_DEFAULT = 300                 # metri cerchio mappa
+RAGGIO_DEFAULT = 300
 
 
-# ─── Utilità generali ────────────────────────────────────────────
+# --- Utilita' generali ------------------------------------------------
 
 def slugify(text: str) -> str:
     text = unicodedata.normalize("NFKD", text)
@@ -72,7 +71,6 @@ def slugify(text: str) -> str:
 
 
 def title_case_it(text: str) -> str:
-    """Title-case italiano minimale (non tocca articoli brevi)."""
     minuscoli = {"di", "del", "della", "dei", "degli", "delle",
                  "da", "in", "con", "su", "per", "tra", "fra",
                  "a", "al", "e"}
@@ -87,20 +85,20 @@ def comune_nome(slug: str) -> str:
     return COMUNI_NOMI.get(slug, title_case_it(slug))
 
 
-def parse_bool(value: str) -> bool | None:
+def parse_bool(value: str) -> bool:
     if value is None:
         return None
-    return value.strip().lower() in {"sì", "si", "s", "yes", "true", "1"}
+    return value.strip().lower() in {"si", "s\xec", "s", "yes", "true", "1"}
 
 
-def parse_int(value: str) -> int | None:
+def parse_int(value: str) -> int:
     if not value:
         return None
     nums = re.findall(r"\d+", value)
     return int(nums[0]) if nums else None
 
 
-def parse_float(value: str) -> float | None:
+def parse_float(value: str) -> float:
     if not value:
         return None
     value = value.replace(",", ".")
@@ -111,13 +109,12 @@ def parse_float(value: str) -> float | None:
         return None
 
 
-def parse_prezzo_num(prezzo_str: str) -> int | None:
-    """€ 135.000 → 135000   oppure   € 950/mese → 950"""
+def parse_prezzo_num(prezzo_str: str) -> int:
     if not prezzo_str:
         return None
-    cleaned = re.sub(r"[€/\s]", "", prezzo_str)
+    cleaned = re.sub(r"[/\s]", "", prezzo_str)
     cleaned = re.sub(r"mese|month|anno|year", "", cleaned, flags=re.I)
-    cleaned = cleaned.replace(".", "").replace(",", "").strip()
+    cleaned = cleaned.replace("€", "").replace(".", "").replace(",", "").strip()
     nums = re.findall(r"\d+", cleaned)
     try:
         return int(nums[0]) if nums else None
@@ -126,7 +123,6 @@ def parse_prezzo_num(prezzo_str: str) -> int | None:
 
 
 def logo_base64(path: Path) -> str:
-    """Converte logo.jpg in data-URI base64."""
     if not path.exists():
         return ""
     data = base64.b64encode(path.read_bytes()).decode("ascii")
@@ -135,7 +131,7 @@ def logo_base64(path: Path) -> str:
     return f"data:{mime};base64,{data}"
 
 
-# ─── Parser info.txt ────────────────────────────────────────────
+# --- Parser info.txt --------------------------------------------------
 
 CAMPI_INFO = {
     "codice", "titolo", "tipo", "prezzo", "mq", "locali", "camere",
@@ -144,7 +140,7 @@ CAMPI_INFO = {
     "lat", "lng", "raggio_zona",
 }
 
-def parse_info_txt(filepath: Path, errors: list) -> dict | None:
+def parse_info_txt(filepath: Path, errors: list) -> dict:
     try:
         try:
             content = filepath.read_text(encoding="utf-8")
@@ -158,7 +154,7 @@ def parse_info_txt(filepath: Path, errors: list) -> dict | None:
     header = parts[0]
     body   = parts[1].strip() if len(parts) > 1 else ""
 
-    fields: dict = {k: None for k in CAMPI_INFO}
+    fields = {k: None for k in CAMPI_INFO}
     fields["descrizione"] = body
 
     for line in header.strip().splitlines():
@@ -174,7 +170,7 @@ def parse_info_txt(filepath: Path, errors: list) -> dict | None:
     return fields
 
 
-# ─── Scansione cartelle ──────────────────────────────────────────
+# --- Scansione cartelle -----------------------------------------------
 
 def folder_mtime(folder: Path) -> float:
     latest = 0.0
@@ -186,7 +182,7 @@ def folder_mtime(folder: Path) -> float:
     return latest
 
 
-def find_copertina(directory: Path) -> Path | None:
+def find_copertina(directory: Path) -> Path:
     for name in ["copertina", "Copertina", "COPERTINA"]:
         for ext in [".jpg", ".jpeg", ".png", ".webp"]:
             c = directory / f"{name}{ext}"
@@ -195,21 +191,24 @@ def find_copertina(directory: Path) -> Path | None:
     return None
 
 
-def scan_annunci() -> tuple[list, list, list]:
+def scan_annunci() -> tuple:
     """
-    Ritorna (immobili, comuni_set, errors).
-    immobili: lista di dict pronti per JSON/JS.
-    comuni_set: lista di slug univoci trovati.
+    Ritorna (immobili, comuni_info, errors).
+    comuni_info: dict slug -> {nome, copertina_path, scopi_presenti}
     """
-    errors  = []
+    errors   = []
     immobili = []
-    comuni_visti: set = set()
+    # slug -> {nome, copertina_vendite, copertina_affitti, copertine}
+    comuni_info: dict = {}
+
+    # Set per verificare codici duplicati
+    codici_visti: set = set()
 
     if not ANNUNCI_DIR.exists():
         errors.append(f"Cartella '{ANNUNCI_DIR}' non trovata.")
-        return immobili, [], errors
+        return immobili, {}, errors
 
-    # contatori per ID auto (per scopo)
+    # contatori per ID auto (per scopo + comune)
     contatori: dict = {"vendita": {}, "affitto": {}}
 
     for scopo_dir_name in ["vendite", "affitti"]:
@@ -223,7 +222,20 @@ def scan_annunci() -> tuple[list, list, list]:
                 continue
 
             comune_slug = slugify(comune_dir.name)
-            comuni_visti.add(comune_slug)
+
+            # Inizializza info comune
+            if comune_slug not in comuni_info:
+                comuni_info[comune_slug] = {
+                    "nome": comune_nome(comune_slug),
+                    "copertina_vendite": None,
+                    "copertina_affitti": None,
+                }
+
+            # Copertina del comune per questo scopo
+            cop = find_copertina(comune_dir)
+            if cop:
+                key = f"copertina_{scopo_dir_name}"
+                comuni_info[comune_slug][key] = cop
 
             for ann_dir in sorted(comune_dir.iterdir()):
                 if not ann_dir.is_dir():
@@ -235,7 +247,7 @@ def scan_annunci() -> tuple[list, list, list]:
                 if not info_file.exists():
                     errors.append(
                         f"'{ann_name}' ({scopo_dir_name}/{comune_dir.name})"
-                        f" — info.txt mancante, annuncio ignorato."
+                        f" - info.txt mancante, annuncio ignorato."
                     )
                     continue
 
@@ -243,33 +255,35 @@ def scan_annunci() -> tuple[list, list, list]:
                 if f is None:
                     continue
 
-                # ── Validazione campi obbligatori ──────────────────
+                # Validazione campi obbligatori
                 if not f.get("prezzo"):
                     errors.append(
                         f"'{ann_name}' ({scopo_dir_name}/{comune_dir.name})"
-                        f" — campo 'prezzo' mancante."
+                        f" - campo 'prezzo' mancante."
                     )
                 if not f.get("mq"):
                     errors.append(
                         f"'{ann_name}' ({scopo_dir_name}/{comune_dir.name})"
-                        f" — campo 'mq' mancante."
+                        f" - campo 'mq' mancante."
                     )
 
-                # ── Immagini ───────────────────────────────────────
+                # Immagini (escluse copertina.*)
                 images = sorted(
                     p for p in ann_dir.iterdir()
-                    if p.is_file() and p.suffix.lower() in IMAGE_EXTS
+                    if p.is_file()
+                    and p.suffix.lower() in IMAGE_EXTS
+                    and not p.stem.lower().startswith("copertina")
                 )
                 if not images:
                     errors.append(
                         f"'{ann_name}' ({scopo_dir_name}/{comune_dir.name})"
-                        f" — nessuna immagine trovata."
+                        f" - nessuna immagine trovata."
                     )
 
-                # ── Codice / ID ────────────────────────────────────
-                codice = f.get("codice") or ""
+                # Codice / ID
+                codice = (f.get("codice") or "").strip()
                 if not codice:
-                    # genera automatico: IML001 (I=Idea, L=prima lettera comune, V/A scopo)
+                    # genera automatico: ILV001
                     prefisso_scopo = "V" if scopo == "vendita" else "A"
                     prefisso = f"I{comune_slug[0].upper()}{prefisso_scopo}"
                     n = contatori[scopo].get(comune_slug, 0) + 1
@@ -277,54 +291,60 @@ def scan_annunci() -> tuple[list, list, list]:
                     codice = f"{prefisso}{n:03d}"
                     errors.append(
                         f"'{ann_name}' ({scopo_dir_name}/{comune_dir.name})"
-                        f" — 'codice' mancante, assegnato automaticamente: {codice}"
+                        f" - 'codice' mancante, assegnato automaticamente: {codice}"
                     )
+
+                # FIX 1: controlla duplicati
+                if codice in codici_visti:
+                    # disambigua aggiungendo suffisso scopo
+                    codice_orig = codice
+                    suffix = "V" if scopo == "vendita" else "A"
+                    codice = f"{codice}-{suffix}"
+                    errors.append(
+                        f"'{ann_name}' ({scopo_dir_name}/{comune_dir.name})"
+                        f" - codice '{codice_orig}' duplicato! Rinominato in '{codice}'."
+                        f" Assegna codici univoci negli info.txt."
+                    )
+                codici_visti.add(codice)
 
                 ann_id = codice
 
-                # ── Titolo ─────────────────────────────────────────
+                # Titolo e zona
                 titolo = f.get("titolo") or ann_name
+                zona   = f.get("zona") or ann_name
 
-                # ── Zona ───────────────────────────────────────────
-                zona = f.get("zona") or ann_name
-
-                # ── Coordinate ─────────────────────────────────────
+                # Coordinate
                 lat = parse_float(f.get("lat") or "")
                 lng = parse_float(f.get("lng") or "")
-                if lat and lng:
-                    coords = [lat, lng]
-                else:
-                    coords = None   # JS usa COORDS[comune]
+                coords = [lat, lng] if (lat and lng) else None
 
-                # ── Path immagini (relativi a docs/) ───────────────
-                # → "img/vendite/lugo/via-roma-12-trilocale/01.jpg"
-                ann_slug = slugify(ann_name)
+                # Path immagini relativi a docs/
+                ann_slug   = slugify(ann_name)
                 img_prefix = f"img/{scopo_dir_name}/{comune_slug}/{ann_slug}"
                 foto_paths = [f"{img_prefix}/{img.name}" for img in images]
 
-                # ── Costruzione oggetto JS ─────────────────────────
-                imm: dict = {
-                    "id":          ann_id,
-                    "codice":      codice,
-                    "scopo":       scopo,
-                    "comune":      comune_slug,
-                    "zona":        zona,
-                    "titolo":      titolo,
-                    "tipo":        f.get("tipo") or "Immobile",
-                    "prezzo":      parse_prezzo_num(f.get("prezzo") or ""),
-                    "prezzoTxt":   (f.get("prezzo") or "").strip(),
-                    "superficie":  parse_int(f.get("mq") or ""),
-                    "locali":      parse_int(f.get("locali") or "") or parse_int(f.get("camere") or ""),
-                    "camere":      parse_int(f.get("camere") or "") or parse_int(f.get("locali") or ""),
-                    "bagni":       parse_int(f.get("bagni") or ""),
-                    "piano":       f.get("piano"),
-                    "classe":      f.get("classe_energetica"),
-                    "descrizione": f.get("descrizione") or "",
-                    "foto":        foto_paths,
-                    "mtime":       folder_mtime(ann_dir),
+                # Oggetto JS
+                imm = {
+                    "id":         ann_id,
+                    "codice":     codice,
+                    "scopo":      scopo,
+                    "comune":     comune_slug,
+                    "zona":       zona,
+                    "titolo":     titolo,
+                    "tipo":       f.get("tipo") or "Immobile",
+                    "prezzo":     parse_prezzo_num(f.get("prezzo") or ""),
+                    "prezzoTxt":  (f.get("prezzo") or "").strip(),
+                    "superficie": parse_int(f.get("mq") or ""),
+                    "locali":     parse_int(f.get("locali") or "") or parse_int(f.get("camere") or ""),
+                    "camere":     parse_int(f.get("camere") or "") or parse_int(f.get("locali") or ""),
+                    "bagni":      parse_int(f.get("bagni") or ""),
+                    "piano":      f.get("piano"),
+                    "classe":     f.get("classe_energetica"),
+                    "descrizione":f.get("descrizione") or "",
+                    "foto":       foto_paths,
+                    "mtime":      folder_mtime(ann_dir),
                 }
 
-                # ── Coordinate (None → omesso dal JSON) ───────────
                 if coords:
                     imm["coords"] = coords
 
@@ -332,58 +352,73 @@ def scan_annunci() -> tuple[list, list, list]:
                 if raggio:
                     imm["raggioZona"] = raggio
 
-                # ── Booleani opzionali (solo se presenti in info.txt)
                 for campo_py, campo_js in [
-                    ("ascensore",   "ascensore"),
-                    ("giardino",    "giardino"),
-                    ("terrazzo",    "terrazzo"),
-                    ("posto_auto",  "postoAuto"),
-                    ("arredato",    "arredato"),
+                    ("ascensore",  "ascensore"),
+                    ("giardino",   "giardino"),
+                    ("terrazzo",   "terrazzo"),
+                    ("posto_auto", "postoAuto"),
+                    ("arredato",   "arredato"),
                 ]:
                     raw = f.get(campo_py)
                     if raw is not None:
                         imm[campo_js] = parse_bool(raw)
 
-                imm["_source"]    = str(ann_dir)
-                imm["_images"]    = images   # Path list, usato dopo per la copia
-                imm["_ann_slug"]  = ann_slug
-                imm["_tipo_dir"]  = scopo_dir_name
+                imm["_source"]   = str(ann_dir)
+                imm["_images"]   = images
+                imm["_ann_slug"] = ann_slug
+                imm["_tipo_dir"] = scopo_dir_name
 
                 immobili.append(imm)
 
-    # Ordine stabile: più recenti prima
+    # Ordine stabile: piu' recenti prima
     immobili.sort(key=lambda x: x["mtime"], reverse=True)
 
-    return immobili, sorted(comuni_visti), errors
+    return immobili, comuni_info, errors
 
 
-# ─── Costruzione dati JS ─────────────────────────────────────────
+# --- Costruzione dati JS ----------------------------------------------
 
-def build_comuni_js(comuni_slugs: list) -> str:
-    """Genera const COMUNI = [...] con i comuni trovati."""
+def build_comuni_js(comuni_info: dict) -> str:
+    """Genera const COMUNI = [...] con i comuni trovati.
+    Aggiunge imgVendite e imgAffitti per le copertine dei comuni.
+    """
     items = []
-    for slug in comuni_slugs:
-        nome = comune_nome(slug)
-        items.append(f"  {{ slug: {json.dumps(slug)}, nome: {json.dumps(nome)}, sub: '' }}")
+    for slug, info in comuni_info.items():
+        nome = info["nome"]
+        # Path copertine relativi a docs/
+        img_v = None
+        img_a = None
+        cop_v = info.get("copertina_vendite")
+        cop_a = info.get("copertina_affitti")
+        if cop_v:
+            img_v = f"img/copertine/{slug}-vendite{cop_v.suffix.lower()}"
+        if cop_a:
+            img_a = f"img/copertine/{slug}-affitti{cop_a.suffix.lower()}"
+        obj = {
+            "slug": slug,
+            "nome": nome,
+            "sub": "",
+            "imgVendite": img_v,
+            "imgAffitti": img_a,
+        }
+        items.append("  " + json.dumps(obj, ensure_ascii=False))
     return "const COMUNI = [\n" + ",\n".join(items) + "\n];"
 
 
-def build_coords_js(comuni_slugs: list) -> str:
-    """Genera const COORDS = {...} con coordinate dei comuni trovati."""
+def build_coords_js(comuni_info: dict) -> str:
+    """Genera const COORDS = {...}."""
     pairs = []
-    for slug in comuni_slugs:
+    for slug in comuni_info:
         coords = COMUNI_COORDS.get(slug, [44.42, 11.91])
         pairs.append(f"  {json.dumps(slug)}: {json.dumps(coords)}")
     return "const COORDS = {\n" + ",\n".join(pairs) + "\n};"
 
 
 def build_immobili_js(immobili: list) -> str:
-    """Genera const IMMOBILI = [...] con tutti gli annunci."""
+    """Genera const IMMOBILI = [...]."""
     items = []
     for imm in immobili:
-        # Copia senza campi privati (prefisso _)
         pub = {k: v for k, v in imm.items() if not k.startswith("_")}
-        # Rimuovi mtime dal JSON pubblico
         pub.pop("mtime", None)
         items.append("  " + json.dumps(pub, ensure_ascii=False))
     return "const IMMOBILI = [\n" + ",\n".join(items) + "\n];"
@@ -398,22 +433,7 @@ def build_office_js() -> str:
     )
 
 
-# ─── Template HTML ───────────────────────────────────────────────
-# Il template è l'attuale docs/index.html con i dati reali sostituiti
-# da placeholder univoci che build.py rimpiazza a ogni generazione.
-#
-# Placeholder usati:
-#   <!--BUILD:LOGO_B64-->      → valore data-URI del logo
-#   <!--BUILD:COMUNI-->        → const COMUNI = [...]
-#   <!--BUILD:COORDS-->        → const COORDS = {...}
-#   <!--BUILD:OFFICE-->        → const OFFICE = {...}
-#   <!--BUILD:IMMOBILI-->      → const IMMOBILI = [...]
-#   <!--BUILD:CONTACT_EMAIL-->
-#   <!--BUILD:CONTACT_PHONE-->
-#   <!--BUILD:CONTACT_MOBILE-->
-#   <!--BUILD:CONTACT_ADDRESS-->
-#   <!--BUILD:CONTACT_HOURS-->
-#   <!--BUILD:BUILD_TIME-->    → timestamp generazione
+# --- Template HTML ----------------------------------------------------
 
 TEMPLATE_FILE = Path("template.html")
 
@@ -426,14 +446,13 @@ def load_template() -> str:
     return TEMPLATE_FILE.read_text(encoding="utf-8")
 
 
-def inject(template: str, logo_b64: str, immobili: list, comuni_slugs: list) -> str:
-    """Sostituisce tutti i placeholder nel template."""
+def inject(template: str, logo_b64: str, immobili: list, comuni_info: dict) -> str:
     build_time = datetime.now().strftime("%d/%m/%Y %H:%M")
 
     replacements = {
         "<!--BUILD:LOGO_B64-->":         logo_b64,
-        "<!--BUILD:COMUNI-->":           build_comuni_js(comuni_slugs),
-        "<!--BUILD:COORDS-->":           build_coords_js(comuni_slugs),
+        "<!--BUILD:COMUNI-->":           build_comuni_js(comuni_info),
+        "<!--BUILD:COORDS-->":           build_coords_js(comuni_info),
         "<!--BUILD:OFFICE-->":           build_office_js(),
         "<!--BUILD:IMMOBILI-->":         build_immobili_js(immobili),
         "<!--BUILD:CONTACT_EMAIL-->":    CONTACT_EMAIL,
@@ -450,67 +469,38 @@ def inject(template: str, logo_b64: str, immobili: list, comuni_slugs: list) -> 
     return result
 
 
-# ─── Creazione template da index.html live ───────────────────────
+# --- Creazione template da index.html live ----------------------------
 
 def make_template(source: Path = OUTPUT_DIR / "index.html") -> None:
     """
-    Legge il docs/index.html live e lo converte in template.html
-    sostituendo i blocchi dati con i placeholder BUILD.
-
+    Legge il docs/index.html live e lo converte in template.html.
     Da eseguire una sola volta: python build.py --make-template
     """
     if not source.exists():
-        print(f"❌  '{source}' non trovato.")
+        print(f"[ERR] '{source}' non trovato.")
         return
 
     html = source.read_text(encoding="utf-8")
 
-    # ── Logo: sostituisce il valore data-URI con il placeholder ──
-    # La riga nel sito live inizia con: const LOGO_B64 = "data:image/...";
+    # Logo
     html = re.sub(
         r'(const LOGO_B64 = )"data:[^"]*"',
         r'\1"<!--BUILD:LOGO_B64-->"',
         html
     )
-    # Sostituisce anche gli usi inline come src="${LOGO_B64}" lasciando il template-literal
-    # intatto (sono già variabili JS, non toccate)
 
-    # ── Blocchi const: sostituisce l'intero blocco dati ──────────
-    # COMUNI
-    html = re.sub(
-        r"const COMUNI = \[[\s\S]*?\];",
-        "<!--BUILD:COMUNI-->",
-        html
-    )
-    # COORDS
-    html = re.sub(
-        r"const COORDS = \{[\s\S]*?\};",
-        "<!--BUILD:COORDS-->",
-        html
-    )
-    # OFFICE
-    html = re.sub(
-        r"const OFFICE = \{[\s\S]*?\};",
-        "<!--BUILD:OFFICE-->",
-        html
-    )
-    # IMMOBILI — blocco più grande, termina con ]; su riga propria
-    html = re.sub(
-        r"const IMMOBILI = \[[\s\S]*?\n\];",
-        "<!--BUILD:IMMOBILI-->",
-        html
-    )
+    # Blocchi const
+    html = re.sub(r"const COMUNI = \[[\s\S]*?\];", "<!--BUILD:COMUNI-->", html)
+    html = re.sub(r"const COORDS = \{[\s\S]*?\};", "<!--BUILD:COORDS-->", html)
+    html = re.sub(r"const OFFICE = \{[\s\S]*?\};", "<!--BUILD:OFFICE-->", html)
+    html = re.sub(r"const IMMOBILI = \[[\s\S]*?\n\];", "<!--BUILD:IMMOBILI-->", html)
 
-    # ── Contatti inline ───────────────────────────────────────────
-    # Email
+    # Contatti inline
     html = html.replace("ideaimmobiliare2@gmail.com", "<!--BUILD:CONTACT_EMAIL-->")
-    # Telefono fisso (formato +390545273670 e 0545 27367)
     html = html.replace("+390545273670", "<!--BUILD:CONTACT_PHONE_RAW-->")
     html = html.replace("0545 27367",    "<!--BUILD:CONTACT_PHONE-->")
-    # Mobile
     html = html.replace("+393358127996", "<!--BUILD:CONTACT_MOBILE_RAW-->")
     html = html.replace("335 812 7996",  "<!--BUILD:CONTACT_MOBILE-->")
-    # Indirizzo
     html = html.replace(
         "Via Alberto Acquacalda 6/6, 48022 Lugo (RA)",
         "<!--BUILD:CONTACT_ADDRESS-->"
@@ -520,22 +510,25 @@ def make_template(source: Path = OUTPUT_DIR / "index.html") -> None:
         "<!--BUILD:CONTACT_ADDRESS-->"
     )
 
-    # ── Timestamp build ───────────────────────────────────────────
-    # Inserisce il placeholder alla fine del <body> (prima di </body>)
+    # Timestamp
     html = html.replace(
         "</body>",
         "<!-- generato il <!--BUILD:BUILD_TIME--> -->\n</body>"
     )
 
     TEMPLATE_FILE.write_text(html, encoding="utf-8")
-    print(f"✅  Template creato: '{TEMPLATE_FILE}'")
-    print(f"    Ora aggiungi '{TEMPLATE_FILE}' al repo e rimuovi i dati reali.")
+    print(f"[OK] Template creato: '{TEMPLATE_FILE}'")
 
 
-# ─── Copia immagini ──────────────────────────────────────────────
+# --- Copia immagini ---------------------------------------------------
 
-def copy_images(immobili: list) -> None:
-    """Copia le immagini di ogni annuncio in docs/img/scopo/comune/slug/"""
+def copy_images(immobili: list, comuni_info: dict) -> None:
+    """
+    Copia le immagini degli annunci in docs/img/scopo/comune/slug/
+    FIX 2: copia anche le copertine dei comuni in docs/img/copertine/
+    Sovrascrive i file esistenti; non cancella quelli rimossi (evita rmtree).
+    """
+    # Immagini degli annunci
     for imm in immobili:
         images   = imm.get("_images", [])
         tipo_dir = imm.get("_tipo_dir", "")
@@ -545,75 +538,81 @@ def copy_images(immobili: list) -> None:
         for img in images:
             shutil.copy2(img, dest_dir / img.name)
 
+    # FIX 2: copertine dei comuni
+    cov_dir = OUTPUT_DIR / "img" / "copertine"
+    cov_dir.mkdir(parents=True, exist_ok=True)
+    for slug, info in comuni_info.items():
+        for key in ("copertina_vendite", "copertina_affitti"):
+            cop_path = info.get(key)
+            if cop_path:
+                scopo_label = key.replace("copertina_", "")
+                dest_name = f"{slug}-{scopo_label}{cop_path.suffix.lower()}"
+                shutil.copy2(cop_path, cov_dir / dest_name)
 
-# ─── Build principale ────────────────────────────────────────────
+
+# --- Build principale -------------------------------------------------
 
 def build() -> None:
-    print("🏗  Idea Immobiliare — Generazione sito v2\n")
+    print("Idea Immobiliare - Generazione sito v2\n")
 
-    # 1. Carica template
     try:
         template = load_template()
     except FileNotFoundError as e:
-        print(f"❌  {e}")
+        print(f"[ERR] {e}")
         return
 
-    # 2. Logo base64
+    # Logo base64
     logo_path = ASSETS_DIR / "logo.jpg"
     logo_b64  = logo_base64(logo_path)
     if not logo_b64:
-        print(f"⚠️  Logo non trovato in '{logo_path}' — sarà assente nel sito.")
+        print(f"[AVV] Logo non trovato in '{logo_path}' - sara' assente nel sito.")
 
-    # 3. Scansione annunci
-    immobili, comuni_slugs, errors = scan_annunci()
+    # Scansione annunci
+    immobili, comuni_info, errors = scan_annunci()
     total = len(immobili)
-    print(f"📊  {total} annunci in {len(comuni_slugs)} comuni\n")
+    print(f"Trovati: {total} annunci in {len(comuni_info)} comuni\n")
 
-    # 4. Prepara output dir (preserva docs/ per CNAME, .nojekyll ecc.)
+    # Prepara output dir
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    # Pulisce solo index.html e img/ (non tocca altri file di Pages)
-    old_index = OUTPUT_DIR / "index.html"
-    if old_index.exists():
-        old_index.unlink()
-    old_img = OUTPUT_DIR / "img"
-    if old_img.exists():
-        shutil.rmtree(old_img)
+    # (img pulita in copy_images, index.html sovrascritta)
 
-    # 5. Genera index.html
-    html = inject(template, logo_b64, immobili, comuni_slugs)
+    # Genera index.html
+    html = inject(template, logo_b64, immobili, comuni_info)
     (OUTPUT_DIR / "index.html").write_text(html, encoding="utf-8")
     size_kb = len(html.encode("utf-8")) / 1024
-    print(f"  ✅  docs/index.html generato ({size_kb:.0f} KB)")
+    print(f"  [OK] docs/index.html generato ({size_kb:.0f} KB)")
 
-    # 6. Copia immagini
-    copy_images(immobili)
-    print(f"  ✅  Immagini copiate in docs/img/")
+    # Copia immagini
+    copy_images(immobili, comuni_info)
+    print(f"  [OK] Immagini copiate in docs/img/")
 
-    # 7. Report errori
+    # Report errori
     err_file = Path("_errori.txt")
     if errors:
         err_txt = (
-            f"Errori/avvisi — {datetime.now().strftime('%d/%m/%Y %H:%M')}\n"
+            f"Errori/avvisi - {datetime.now().strftime('%d/%m/%Y %H:%M')}\n"
             + "=" * 50 + "\n\n"
-            + "\n".join(f"⚠️  {e}" for e in errors)
+            + "\n".join(f"[AVV] {e}" for e in errors)
         )
         err_file.write_text(err_txt, encoding="utf-8")
-        print(f"\n⚠️  {len(errors)} avvisi (vedi _errori.txt):")
+        print(f"\n[AVV] {len(errors)} avvisi (vedi _errori.txt):")
         for e in errors:
-            print(f"   • {e}")
+            print(f"   - {e}")
     else:
-        if err_file.exists():
-            err_file.unlink()
+        try:
+            if err_file.exists():
+                err_file.unlink()
+        except PermissionError:
+            pass  # file system in sola lettura parziale, non critico
 
-    print(f"\n🎉  Sito generato — {total} annunci!")
+    print(f"\nSito generato - {total} annunci!")
 
 
-# ─── CLI ─────────────────────────────────────────────────────────
+# --- CLI --------------------------------------------------------------
 
 if __name__ == "__main__":
     import sys
     if "--make-template" in sys.argv:
-        # Legge docs/index.html attuale e crea template.html
         src_arg = next(
             (sys.argv[i + 1] for i, a in enumerate(sys.argv)
              if a == "--source" and i + 1 < len(sys.argv)),

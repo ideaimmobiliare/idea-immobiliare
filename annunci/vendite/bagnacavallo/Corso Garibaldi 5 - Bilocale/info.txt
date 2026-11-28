@@ -1,4 +1,4 @@
-codice: IDL001
+codice: IBV001
 titolo: Trilocale ristrutturato con terrazzo
 tipo: Trilocale
 prezzo: € 185.000

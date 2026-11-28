@@ -1838,10 +1838,10 @@ main { padding-bottom: 0; }
             <a href="https://maps.google.com/?q=Via+A.+Acquacalda+6/6,+Lugo+RA" target="_blank" rel="noopener">Via A. Acquacalda 6/6, Lugo (RA)</a>
           </div>
           <div><span class="label">Agenzia</span><br>
-            <a href="tel:+390545273670">0545 27367</a>
+            <a href="tel:<!--BUILD:CONTACT_PHONE_RAW-->">0545 27367</a>
           </div>
           <div><span class="label">Cellulare</span><br>
-            <a href="tel:+393358127996">335 812 7996</a>
+            <a href="tel:<!--BUILD:CONTACT_MOBILE_RAW-->">335 812 7996</a>
           </div>
           <div><span class="label">Email</span><br>
             <a href="mailto:ideaimmobiliare2@gmail.com">ideaimmobiliare2@gmail.com</a>
@@ -1874,25 +1874,19 @@ document.getElementById('footerLogo').src = LOGO_B64;
    DATI DEMO
    ========================================================= */
 const COMUNI = [
-  { slug: 'lugo', nome: 'Lugo', sub: 'Centro e dintorni' },
-  { slug: 'bagnacavallo', nome: 'Bagnacavallo', sub: 'Centro storico' },
-  { slug: 'cotignola', nome: 'Cotignola', sub: 'e frazioni' },
-  { slug: 'fusignano', nome: 'Fusignano', sub: 'Centro e campagna' },
-  { slug: 'alfonsine', nome: 'Alfonsine', sub: 'Centro e dintorni' }
+  {"slug": "bagnacavallo", "nome": "Bagnacavallo", "sub": "", "imgVendite": "img/copertine/bagnacavallo-vendite.jpg", "imgAffitti": null},
+  {"slug": "lugo", "nome": "Lugo", "sub": "", "imgVendite": "img/copertine/lugo-vendite.jpg", "imgAffitti": "img/copertine/lugo-affitti.jpg"}
 ];
 
 /* Coordinate approssimative del centro di ciascun comune (fallback) */
 const COORDS = {
-  lugo:         [44.4208, 11.9103],
-  bagnacavallo: [44.4139, 11.9722],
-  cotignola:    [44.3869, 11.9400],
-  fusignano:    [44.4692, 11.9556],
-  alfonsine:    [44.5033, 12.0394]
+  "bagnacavallo": [44.4139, 11.9722],
+  "lugo": [44.4208, 11.9103]
 };
 
 /* Ufficio Agenzia Idea Immobiliare — Via A. Acquacalda 6/6, Lugo */
 const OFFICE = {
-  indirizzo: 'Via A. Acquacalda 6/6, 48022 Lugo (RA)',
+  indirizzo: "Via Alberto Acquacalda 6/6, 48022 Lugo (RA)",
   coords: [44.4229, 11.9048]
 };
 
@@ -1919,162 +1913,9 @@ const PH = {
 };
 
 const IMMOBILI = [
-  { id: 'IDL001', scopo: 'vendita', comune: 'lugo', zona: 'Centro storico',
-    indirizzo: 'Via Emaldi 18, Lugo (RA)', coords: [44.4211, 11.9115],
-    tipo: 'Trilocale', prezzo: 185000, superficie: 95, locali: 3, bagni: 2,
-    piano: 'Primo', ascensore: true, classe: 'C', terrazzo: true, postoAuto: true,
-    titolo: 'Trilocale ristrutturato con terrazzo', data: '2026-11-18',
-    foto: [PH.ext1, PH.int1, PH.int2, PH.int4],
-    descrizione: `Appartamento completamente ristrutturato nel 2023, situato in una delle vie più tranquille del centro storico di Lugo. L'immobile si sviluppa al primo piano di un edificio d'epoca ben tenuto, dotato di ascensore.
-
-Composto da ingresso, ampio soggiorno con zona pranzo, cucina abitabile separata, due camere matrimoniali, doppi servizi e un terrazzo abitabile di 12 m² esposto a sud-est. Finiture di pregio: parquet in rovere, infissi in legno con doppio vetro, impianto di climatizzazione in tutte le stanze.
-
-Riscaldamento autonomo a metano con caldaia a condensazione. Classe energetica C. Comprende un posto auto coperto nel cortile condominiale.` },
-
-  { id: 'IDL002', scopo: 'vendita', comune: 'lugo', zona: 'Zona Pavaglione',
-    indirizzo: 'Via Baracca 42, Lugo (RA)', coords: [44.4215, 11.9089],
-    tipo: 'Bilocale', prezzo: 118000, superficie: 65, locali: 2, bagni: 1,
-    piano: 'Secondo', ascensore: true, classe: 'D', terrazzo: false, postoAuto: false,
-    titolo: 'Bilocale luminoso a pochi passi dal Pavaglione', data: '2026-11-10',
-    foto: [PH.ext2, PH.int3, PH.int5],
-    descrizione: `Appartamento al secondo piano con ascensore, composto da ingresso, soggiorno con angolo cottura, camera matrimoniale, bagno e piccolo ripostiglio. Finestre su strada tranquilla con buona esposizione mattutina.
-
-Immobile in buono stato, pronto da abitare o da affittare. Posizione strategica a 200 metri dal Pavaglione, dalla stazione ferroviaria e dai principali servizi.
-
-Spese condominiali contenute. Riscaldamento autonomo.` },
-
-  { id: 'IDL003', scopo: 'vendita', comune: 'lugo', zona: 'Madonna delle Stuoie',
-    indirizzo: 'Via delle Stuoie 7, Lugo (RA)', coords: [44.4155, 11.9178],
-    tipo: 'Villa', prezzo: 395000, superficie: 220, locali: 6, bagni: 3,
-    piano: 'Terra + primo', ascensore: false, classe: 'B', giardino: true, postoAuto: true,
-    titolo: 'Villa indipendente con giardino', data: '2026-10-28',
-    foto: [PH.ext3, PH.int6, PH.ext7, PH.int4],
-    descrizione: `Villa singola degli anni '90, completamente ristrutturata nel 2019 con interventi di efficientamento energetico (cappotto termico, infissi tripla camera, caldaia a pompa di calore, impianto fotovoltaico da 6 kW).
-
-Al piano terra: ampio soggiorno con camino, cucina abitabile, bagno di servizio, ripostiglio e lavanderia. Al primo piano: tre camere (una matrimoniale con cabina armadio), due bagni completi, studio.
-
-Giardino privato di 450 m² con area pavimentata, prato e piante da frutto. Doppio garage per auto. Zona residenziale tranquilla, servizi raggiungibili in auto in 5 minuti.` },
-
-  { id: 'IDL004', scopo: 'vendita', comune: 'lugo', zona: 'Via Garibaldi',
-    indirizzo: 'Via Garibaldi 56, Lugo (RA)', coords: [44.4200, 11.9120],
-    tipo: 'Negozio', prezzo: 155000, superficie: 80, locali: 2, bagni: 1,
-    piano: 'Terra', ascensore: false, classe: 'E',
-    titolo: 'Locale commerciale su strada di passaggio', data: '2026-10-15',
-    foto: [PH.ext4, PH.int7],
-    descrizione: `Negozio al piano terra con vetrina su via di passaggio, zona ad alto traffico pedonale e commerciale. Composto da ambiente principale, retrobottega e servizio.
-
-Attualmente adibito ad attività di vendita al dettaglio, è ideale per qualunque attività commerciale, servizi o ristorazione (previa verifica dei requisiti). Possibilità di affitto a 950 €/mese.` },
-
-  { id: 'IDB001', scopo: 'vendita', comune: 'bagnacavallo', zona: 'Centro storico',
-    indirizzo: 'Via Mazzini 24, Bagnacavallo (RA)', coords: [44.4145, 11.9735],
-    tipo: 'Appartamento', prezzo: 145000, superficie: 88, locali: 3, bagni: 1,
-    piano: 'Primo', ascensore: false, classe: 'E', terrazzo: false, postoAuto: false,
-    titolo: 'Appartamento d\'epoca da ristrutturare', data: '2026-11-05',
-    foto: [PH.ext5, PH.int8],
-    descrizione: `Appartamento al primo piano di palazzina storica nel cuore di Bagnacavallo, a due passi da Piazza della Libertà. Ingresso, soggiorno, cucina, due camere, bagno e piccolo ripostiglio.
-
-Soffitti alti, pavimenti in cotto originale, finestre ad arco. L'immobile necessita di interventi di ristrutturazione e ammodernamento impianti. Ottimo potenziale per chi cerca il fascino del centro storico.` },
-
-  { id: 'IDB002', scopo: 'vendita', comune: 'bagnacavallo', zona: 'Villanova',
-    indirizzo: 'Via del Pero 11, Villanova di Bagnacavallo (RA)', coords: [44.4305, 12.0122],
-    tipo: 'Villa', prezzo: 320000, superficie: 180, locali: 5, bagni: 2,
-    piano: 'Terra + primo', ascensore: false, classe: 'C', giardino: true, postoAuto: true,
-    titolo: 'Villetta a schiera con ampio giardino', data: '2026-10-22',
-    foto: [PH.ext6, PH.int9, PH.int1],
-    descrizione: `Villetta di testa in piccolo contesto residenziale a Villanova di Bagnacavallo. Soggiorno doppio con camino, cucina abitabile separata, bagno al piano terra. Al primo piano tre camere (matrimoniale, doppia, singola) e bagno.
-
-Giardino privato di 300 m² su tre lati, area pavimentata per auto e piccolo ripostiglio da giardino. Zona residenziale tranquilla, scuole e servizi a 10 minuti a piedi.` },
-
-  { id: 'IDC001', scopo: 'vendita', comune: 'cotignola', zona: 'Centro',
-    indirizzo: 'Via Roma 9, Cotignola (RA)', coords: [44.3875, 11.9415],
-    tipo: 'Appartamento', prezzo: 98000, superficie: 75, locali: 3, bagni: 1,
-    piano: 'Secondo', ascensore: false, classe: 'F', terrazzo: false, postoAuto: true,
-    titolo: 'Trilocale con posto auto, da rinfrescare', data: '2026-11-14',
-    foto: [PH.ext7, PH.int2],
-    descrizione: `Appartamento al secondo piano (senza ascensore) di piccola palazzina di 6 appartamenti. Ingresso, soggiorno, cucina abitabile, due camere e bagno finestrato.
-
-Posto auto assegnato nel cortile. Immobile da rinfrescare (tinteggiatura, piccoli lavori), impianti funzionanti. Riscaldamento autonomo a metano. Buona opportunità per prima casa o investimento.` },
-
-  { id: 'IDF001', scopo: 'vendita', comune: 'fusignano', zona: 'Centro',
-    indirizzo: 'Via Vittorio Veneto 22, Fusignano (RA)', coords: [44.4701, 11.9568],
-    tipo: 'Appartamento', prezzo: 128000, superficie: 82, locali: 3, bagni: 1,
-    piano: 'Primo', ascensore: true, classe: 'D', terrazzo: true, postoAuto: true,
-    titolo: 'Trilocale con terrazzo e garage', data: '2026-10-30',
-    foto: [PH.ext8, PH.int3],
-    descrizione: `Appartamento al primo piano con ascensore in palazzina del 2008. Ingresso, soggiorno con terrazzo abitabile di 15 m², cucina a vista, due camere matrimoniali e bagno.
-
-Finiture buone, impianto di climatizzazione, infissi in PVC. Posto auto coperto nel garage condominiale. Spese condominiali basse. Classe D.` },
-
-  { id: 'IDA001', scopo: 'vendita', comune: 'alfonsine', zona: 'Centro',
-    indirizzo: 'Via Reale 134, Alfonsine (RA)', coords: [44.5045, 12.0402],
-    tipo: 'Villa', prezzo: 245000, superficie: 165, locali: 5, bagni: 2,
-    piano: 'Terra + primo', ascensore: false, classe: 'C', giardino: true, postoAuto: true,
-    titolo: 'Casa indipendente con giardino', data: '2026-11-02',
-    foto: [PH.ext9, PH.int4, PH.int5],
-    descrizione: `Casa indipendente su due livelli in posizione centrale ma riservata. Piano terra: soggiorno, sala pranzo, cucina abitabile, bagno di servizio e ripostiglio. Piano primo: tre camere e bagno.
-
-Giardino privato di 200 m² con area pavimentata e piccolo portico. Garage per due auto. Immobile in buono stato generale, impianti a norma.` },
-
-  { id: 'IDL005', scopo: 'vendita', comune: 'lugo', zona: 'Zona industriale',
-    indirizzo: 'Via Provinciale Cotignola 88, Lugo (RA)', coords: [44.4107, 11.9025],
-    tipo: 'Ufficio', prezzo: 95000, superficie: 110, locali: 4, bagni: 2,
-    piano: 'Primo', ascensore: true, classe: 'C',
-    titolo: 'Ufficio open space in zona industriale', data: '2026-10-18',
-    foto: [PH.ext3, PH.int7],
-    descrizione: `Ufficio al primo piano con ascensore in edificio direzionale. Composto da reception, open space, due uffici privati, sala riunioni e doppi servizi.
-
-Ampio parcheggio condominiale, vicinanza alla superstrada. Ideale per studi professionali o piccole aziende.` },
-
-  /* AFFITTI */
-  { id: 'IAL001', scopo: 'affitto', comune: 'lugo', zona: 'Centro storico',
-    indirizzo: 'Via Codazzi 14, Lugo (RA)', coords: [44.4218, 11.9098],
-    tipo: 'Bilocale', prezzo: 580, superficie: 60, locali: 2, bagni: 1,
-    piano: 'Secondo', ascensore: true, classe: 'D', terrazzo: false, postoAuto: false, arredato: true,
-    titolo: 'Bilocale arredato in centro', data: '2026-11-20',
-    foto: [PH.ext1, PH.int1],
-    descrizione: `Appartamento completamente arredato al secondo piano con ascensore. Soggiorno con angolo cottura, camera matrimoniale, bagno. Esposizione mattutina, finestre su strada tranquilla.
-
-Ideale per singoli o coppia. Contratto 4+4 o transitorio. Spese condominiali incluse (€40/mese). Disponibile da subito.` },
-
-  { id: 'IAL002', scopo: 'affitto', comune: 'lugo', zona: 'Zona stazione',
-    indirizzo: 'Viale della Repubblica 31, Lugo (RA)', coords: [44.4178, 11.9069],
-    tipo: 'Trilocale', prezzo: 720, superficie: 95, locali: 3, bagni: 2,
-    piano: 'Primo', ascensore: true, classe: 'C', terrazzo: true, postoAuto: true, arredato: false,
-    titolo: 'Trilocale non arredato con terrazzo', data: '2026-11-12',
-    foto: [PH.ext2, PH.int5, PH.int3],
-    descrizione: `Appartamento non arredato in ottime condizioni. Soggiorno con terrazzo di 10 m², cucina abitabile separata, due camere matrimoniali, doppi servizi. Posto auto coperto nel garage.
-
-Contratto 4+4. Riscaldamento autonomo. Classe C, basse spese condominiali.` },
-
-  { id: 'IAB001', scopo: 'affitto', comune: 'bagnacavallo', zona: 'Centro',
-    indirizzo: 'Via Cadorna 18, Bagnacavallo (RA)', coords: [44.4129, 11.9718],
-    tipo: 'Appartamento', prezzo: 490, superficie: 70, locali: 3, bagni: 1,
-    piano: 'Terra', ascensore: false, classe: 'E', giardino: true, postoAuto: true, arredato: false,
-    titolo: 'Appartamento con cortile', data: '2026-11-08',
-    foto: [PH.ext5, PH.int8],
-    descrizione: `Appartamento al piano terra con ingresso indipendente. Soggiorno, cucina, due camere, bagno. Piccolo cortile privato con ripostiglio esterno. Posto auto in cortile condominiale.
-
-Contratto 4+4. Riscaldamento autonomo a metano. Non arredato.` },
-
-  { id: 'IAF001', scopo: 'affitto', comune: 'fusignano', zona: 'Centro',
-    indirizzo: 'Via Monti 7, Fusignano (RA)', coords: [44.4685, 11.9542],
-    tipo: 'Bilocale', prezzo: 450, superficie: 55, locali: 2, bagni: 1,
-    piano: 'Primo', ascensore: false, classe: 'D', terrazzo: false, postoAuto: false, arredato: true,
-    titolo: 'Bilocale arredato', data: '2026-10-25',
-    foto: [PH.ext8, PH.int2],
-    descrizione: `Appartamento arredato al primo piano, ideale per singoli o lavoratori fuori sede. Soggiorno con angolo cottura, camera, bagno.
-
-Contratto transitorio o 4+4. Spese condominiali minime. Disponibile da subito.` },
-
-  { id: 'IAA001', scopo: 'affitto', comune: 'alfonsine', zona: 'Centro',
-    indirizzo: 'Via Mazzini 42, Alfonsine (RA)', coords: [44.5028, 12.0386],
-    tipo: 'Trilocale', prezzo: 560, superficie: 85, locali: 3, bagni: 1,
-    piano: 'Secondo', ascensore: true, classe: 'C', terrazzo: true, postoAuto: true, arredato: false,
-    titolo: 'Trilocale con terrazzo e garage', data: '2026-10-19',
-    foto: [PH.ext9, PH.int6, PH.int1],
-    descrizione: `Appartamento al secondo piano con ascensore. Soggiorno, cucina abitabile, due camere, bagno, terrazzo abitabile di 12 m². Garage privato.
-
-Non arredato. Contratto 4+4. Riscaldamento autonomo. Spese condominiali contenute.` }
+  {"id": "IBV001", "codice": "IBV001", "scopo": "vendita", "comune": "bagnacavallo", "zona": "Centro storico", "titolo": "Trilocale ristrutturato con terrazzo", "tipo": "Trilocale", "prezzo": 185000, "prezzoTxt": "€ 185.000", "superficie": 95, "locali": 3, "camere": 3, "bagni": 2, "piano": "Primo", "classe": "C", "descrizione": "Luminoso trilocale al primo piano...", "foto": ["img/vendite/bagnacavallo/corso-garibaldi-5-bilocale/01.jpg", "img/vendite/bagnacavallo/corso-garibaldi-5-bilocale/02.jpg"], "ascensore": true, "terrazzo": true, "postoAuto": true},
+  {"id": "ILV001", "codice": "ILV001", "scopo": "vendita", "comune": "lugo", "zona": "Centro storico", "titolo": "Trilocale ristrutturato con terrazzo", "tipo": "Trilocale", "prezzo": 185000, "prezzoTxt": "€ 185.000", "superficie": 95, "locali": 3, "camere": 3, "bagni": 2, "piano": "Primo", "classe": "C", "descrizione": "Luminoso trilocale al primo piano...", "foto": ["img/vendite/lugo/via-roma-12-trilocale/01.jpg", "img/vendite/lugo/via-roma-12-trilocale/02.jpg", "img/vendite/lugo/via-roma-12-trilocale/03.jpg"], "ascensore": true, "terrazzo": true, "postoAuto": true},
+  {"id": "ILA001", "codice": "ILA001", "scopo": "affitto", "comune": "lugo", "zona": "Quartiere Stuoie", "titolo": "Bilocale ristrutturato", "tipo": "Trilocale", "prezzo": 250000, "prezzoTxt": "€ 250.000", "superficie": 80, "locali": 2, "camere": 2, "bagni": 1, "piano": "Secondo piano", "classe": "D", "descrizione": "Luminoso bilocale al secondo piano, privo di ascensore, in zona comoda, bla bla bla", "foto": ["img/affitti/lugo/via-emaldi-8-monolocale/01.jpg", "img/affitti/lugo/via-emaldi-8-monolocale/02.jpg", "img/affitti/lugo/via-emaldi-8-monolocale/03.jpg"], "coords": [44.4211, 11.9115], "ascensore": false, "terrazzo": false, "postoAuto": true}
 ];
 
 /* =========================================================
@@ -2181,7 +2022,7 @@ function renderHome() {
           <p class="cta-final-sub">Scrivici o passa in agenzia. Una valutazione iniziale è sempre gratuita.</p>
           <div class="cta-final-actions">
             <a href="#/info" class="btn btn-primary">Contattaci</a>
-            <a href="tel:+390545273670" class="btn btn-outline">0545 27367</a>
+            <a href="tel:<!--BUILD:CONTACT_PHONE_RAW-->" class="btn btn-outline">0545 27367</a>
           </div>
         </div>
       </div>
@@ -2196,18 +2037,25 @@ function renderListaComuni(scopo) {
     : 'Immobili in affitto nei comuni della Bassa Romagna. Scegli la zona per esplorare le disponibilità.';
   // filter comuni with at least 1 immobile for that scopo
   const comuniAttivi = COMUNI.filter(c => countByScopoComune(scopo, c.slug) > 0);
-  const cards = comuniAttivi.map((c, i) => `
-    <a href="#/${scopo === 'vendita' ? 'vendite' : 'affitti'}/${c.slug}" class="comune-card reveal" style="transition-delay:${i * 50}ms">
+  const cards = comuniAttivi.map((c, i) => {
+    const imgField = scopo === 'vendita' ? c.imgVendite : c.imgAffitti;
+    const bgStyle = imgField
+      ? `background-image: linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.55)), url(${imgField}); background-size: cover; background-position: center; color: #fff;`
+      : '';
+    const countStyle = imgField ? 'color: rgba(255,255,255,0.85);' : '';
+    return `
+    <a href="#/${scopo === 'vendita' ? 'vendite' : 'affitti'}/${c.slug}" class="comune-card reveal" style="transition-delay:${i * 50}ms;${bgStyle}">
       <div>
         <div class="comune-name">${c.nome}</div>
-        <div class="comune-sub">${c.sub}</div>
+        <div class="comune-sub" style="${imgField ? 'color:rgba(255,255,255,0.7)' : ''}">${c.sub}</div>
       </div>
-      <div class="comune-count">
+      <div class="comune-count" style="${countStyle}">
         ${countByScopoComune(scopo, c.slug)} immobil${countByScopoComune(scopo, c.slug) === 1 ? 'e' : 'i'}
         <span class="arr">→</span>
       </div>
     </a>
-  `).join('');
+  `;
+  }).join('');
 
   return `
     <section class="page-intro">
@@ -2376,10 +2224,10 @@ function renderImmobile(id) {
 
             <div class="property-actions">
               <a href="${mailto}" class="btn btn-primary">Scrivi all'agenzia</a>
-              <a href="tel:+390545273670" class="phone">
+              <a href="tel:<!--BUILD:CONTACT_PHONE_RAW-->" class="phone">
                 Agenzia: <strong>0545 27367</strong>
               </a>
-              <a href="tel:+393358127996" class="phone" style="border-top:1px solid var(--divider);padding-top:0.75rem;">
+              <a href="tel:<!--BUILD:CONTACT_MOBILE_RAW-->" class="phone" style="border-top:1px solid var(--divider);padding-top:0.75rem;">
                 Fabrizio: <strong>335 812 7996</strong>
               </a>
             </div>
@@ -2491,11 +2339,11 @@ function renderInfo() {
             </div>
             <div class="contact-item">
               <span class="label">Telefono agenzia</span>
-              <a href="tel:+390545273670">0545 27367</a>
+              <a href="tel:<!--BUILD:CONTACT_PHONE_RAW-->">0545 27367</a>
             </div>
             <div class="contact-item">
               <span class="label">Cellulare · Fabrizio Mordini</span>
-              <a href="tel:+393358127996">335 812 7996</a>
+              <a href="tel:<!--BUILD:CONTACT_MOBILE_RAW-->">335 812 7996</a>
             </div>
             <div class="contact-item">
               <span class="label">Email</span>
@@ -2613,7 +2461,7 @@ function renderPolicy(kind) {
           Via Alberto Acquacalda 6/6, 48022 Lugo (RA)<br>
           P. IVA: 01040800391<br>
           Email: <a href="mailto:ideaimmobiliare2@gmail.com">ideaimmobiliare2@gmail.com</a><br>
-          Tel: <a href="tel:+390545273670">0545 27367</a></p>
+          Tel: <a href="tel:<!--BUILD:CONTACT_PHONE_RAW-->">0545 27367</a></p>
         </div>
 
         <div class="policy-block">
@@ -3132,5 +2980,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // also run immediately in case DOMContentLoaded already fired
 if (document.readyState !== 'loading') render();
 </script>
+<!-- generato il 28/11/2026 21:48 -->
 </body>
 </html>
