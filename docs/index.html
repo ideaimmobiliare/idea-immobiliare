@@ -2822,8 +2822,8 @@ function initFilters() {
    Tile layer: CartoDB Positron (gratuito, no API key)
    Palette calda applicata via filtro CSS sul tile pane.
    ========================================================= */
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-const TILE_ATTR = '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://carto.com/attributions">CARTO</a>';
+const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const _mapInstances = new WeakMap();
 
 /* Raggio del cerchio-zona in base al nome della zona */
@@ -2850,7 +2850,7 @@ function makeMapZone(container, lat, lng, zonaLabel, radius) {
 
   L.tileLayer(TILE_URL, {
     attribution: TILE_ATTR,
-    subdomains: 'abcd',
+    subdomains: 'abc',
     maxZoom: 19,
     detectRetina: true
   }).addTo(map);
@@ -2897,7 +2897,7 @@ function makeMap(container, lat, lng, label, zoom = 16) {
 
   L.tileLayer(TILE_URL, {
     attribution: TILE_ATTR,
-    subdomains: 'abcd',
+    subdomains: 'abc',
     maxZoom: 19,
     detectRetina: true
   }).addTo(map);
@@ -2980,6 +2980,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // also run immediately in case DOMContentLoaded already fired
 if (document.readyState !== 'loading') render();
 </script>
-<!-- generato il 28/11/2026 21:48 -->
+<!-- generato il 28/11/2026 22:19 -->
 </body>
 </html>
