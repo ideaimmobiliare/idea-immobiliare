@@ -11,5 +11,7 @@ classe_energetica: D
 terrazzo: no
 posto_auto: sì
 zona: Quartiere Stuoie
+lat: 44.4211
+lng: 11.9115
 ---
 Luminoso bilocale al secondo piano, privo di ascensore, in zona comoda, bla bla bla
