@@ -14,9 +14,11 @@ import sys
 import subprocess
 import textwrap
 import importlib
+import unicodedata
+import re
 
 # ---------------------------------------------------------------------------
-# Installa dipendenze mancanti (qrcode)
+# Installa dipendenze mancanti
 # ---------------------------------------------------------------------------
 def _ensure(pkg, import_name=None):
     import_name = import_name or pkg
@@ -28,7 +30,6 @@ def _ensure(pkg, import_name=None):
             [sys.executable, "-m", "pip", "install", "--quiet", pkg]
         )
         importlib.invalidate_caches()
-        # Aggiunge site-packages al path se necessario
         import site
         for sp in site.getsitepackages():
             if sp not in sys.path:
@@ -38,6 +39,7 @@ def _ensure(pkg, import_name=None):
 _ensure("qrcode", "qrcode")
 _ensure("Pillow", "PIL")
 _ensure("reportlab", "reportlab")
+_ensure("requests", "requests")
 
 # ---------------------------------------------------------------------------
 # Import librerie
@@ -51,6 +53,7 @@ from reportlab.pdfgen import canvas as rl_canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.utils import ImageReader
+import io
 
 # ---------------------------------------------------------------------------
 # Palette identica al sito
@@ -71,14 +74,86 @@ C_ACCENT_LIGHT= HexColor("#A8C8E8")
 SCRIPT_DIR   = os.path.dirname(os.path.abspath(__file__))
 ANNUNCI_DIR  = os.path.join(SCRIPT_DIR, "annunci")
 STAMPA_DIR   = os.path.join(SCRIPT_DIR, "_stampa")
-LOGO_PATH    = os.path.join(SCRIPT_DIR, "xxl.jpg")
+LOGO_PATH    = os.path.join(SCRIPT_DIR, "logo.png")
+FONTS_DIR    = os.path.join(SCRIPT_DIR, "_fonts")
 
-# Contatti agenzia — modificali qui
+# Contatti agenzia
 AGENZIA_NOME      = "Idea Immobiliare"
-AGENZIA_TEL       = "+39 0545 000000"
+AGENZIA_TEL       = "0545 27367"
+AGENZIA_MOBILE    = "335 812 7996"
 AGENZIA_EMAIL     = "ideaimmobiliare2@gmail.com"
-AGENZIA_WEB       = "ideaimmobiliare.github.io"
-AGENZIA_INDIRIZZO = "Via Roma 1 – 48022 Lugo (RA)"
+AGENZIA_WEB       = "ideaimmobiliare.github.io/idea-immobiliare"
+AGENZIA_INDIRIZZO = "Via Alberto Acquacalda 6/6, 48022 Lugo (RA)"
+AGENZIA_ORARI     = "Lun-Ven 9:00-13:00 / 15:00-19:00  ·  Sab 9:00-13:00"
+
+# URL base del sito (senza slash finale)
+SITE_BASE_URL = "https://ideaimmobiliare.github.io/idea-immobiliare"
+
+# ---------------------------------------------------------------------------
+# Font — Inter con fallback Helvetica
+# ---------------------------------------------------------------------------
+FONT_REGULAR = "Helvetica"
+FONT_BOLD    = "Helvetica-Bold"
+FONT_LOADED  = False
+
+INTER_URLS = {
+    "Inter-Regular": "https://github.com/rsms/inter/releases/download/v4.0/Inter-Regular.ttf",
+    "Inter-Bold":    "https://github.com/rsms/inter/releases/download/v4.0/Inter-Bold.ttf",
+    "Inter-Medium":  "https://github.com/rsms/inter/releases/download/v4.0/Inter-Medium.ttf",
+}
+
+def _load_fonts():
+    global FONT_REGULAR, FONT_BOLD, FONT_LOADED
+    if FONT_LOADED:
+        return
+    os.makedirs(FONTS_DIR, exist_ok=True)
+    try:
+        import requests
+        all_ok = True
+        for name, url in INTER_URLS.items():
+            dest = os.path.join(FONTS_DIR, f"{name}.ttf")
+            if not os.path.isfile(dest):
+                print(f"  Download font {name}...", flush=True)
+                r = requests.get(url, timeout=15)
+                if r.status_code == 200:
+                    with open(dest, "wb") as f:
+                        f.write(r.content)
+                else:
+                    all_ok = False
+                    break
+        if all_ok:
+            for name in INTER_URLS:
+                path = os.path.join(FONTS_DIR, f"{name}.ttf")
+                if os.path.isfile(path):
+                    pdfmetrics.registerFont(TTFont(name, path))
+            FONT_REGULAR = "Inter-Regular"
+            FONT_BOLD    = "Inter-Bold"
+            print("  Font Inter caricato ✓", flush=True)
+        else:
+            print("  Font Inter non disponibile, uso Helvetica.", flush=True)
+    except Exception as e:
+        print(f"  Font Inter non disponibile ({e}), uso Helvetica.", flush=True)
+    FONT_LOADED = True
+
+# ---------------------------------------------------------------------------
+# Slug URL (identico a build.py)
+# ---------------------------------------------------------------------------
+def _slugify(text):
+    text = unicodedata.normalize("NFKD", text)
+    text = text.encode("ascii", "ignore").decode("ascii")
+    text = re.sub(r"[^\w\s-]", "", text.lower())
+    text = re.sub(r"[-\s]+", "-", text).strip("-")
+    return text or "annuncio"
+
+def _build_annuncio_url(annuncio, meta):
+    """Costruisce URL diretto all'annuncio sul sito."""
+    tipo       = annuncio["tipo_listino"]          # "vendite" / "affitti"
+    comune_raw = annuncio["comune"]
+    comune_slug = _slugify(comune_raw)
+    # Il titolo della cartella è il nome della sotto-cartella dell'annuncio
+    cartella_name = os.path.basename(annuncio["cartella"])
+    ann_slug = _slugify(cartella_name)
+    return f"{SITE_BASE_URL}/{tipo}/{comune_slug}/{ann_slug}/index.html"
 
 # ---------------------------------------------------------------------------
 # Lettura info.txt
@@ -119,16 +194,12 @@ def _scan_annunci():
                 info_path = os.path.join(ann_dir, "info.txt")
                 if not os.path.isfile(info_path):
                     continue
-                # Foto ordinate
                 fotos = sorted(
                     os.path.join(ann_dir, f)
                     for f in os.listdir(ann_dir)
                     if f.lower().endswith((".jpg", ".jpeg", ".png"))
-                    and f.lower() != "copertina.jpg"
+                    and f.lower() not in ("copertina.jpg", "copertina.jpeg", "copertina.png")
                 )
-                cop = os.path.join(ann_dir, "copertina.jpg")
-                if os.path.isfile(cop):
-                    fotos = [cop] + [f for f in fotos if os.path.abspath(f) != os.path.abspath(cop)]
                 annunci.append({
                     "tipo_listino": listino,
                     "comune": comune,
@@ -159,7 +230,9 @@ def _seleziona(annunci):
         prezzo  = meta.get("prezzo", "")
         listino = "VENDITA" if a["tipo_listino"] == "vendite" else "AFFITTO"
         comune  = a["comune"].title()
-        print(f"  [{i:>2}]  {codice:<8}  {listino:<8}  {comune:<18}  {titolo}  {prezzo}")
+        n_foto  = len(a["foto"])
+        foto_warn = f"  ⚠ {n_foto} foto" if n_foto < 3 else ""
+        print(f"  [{i:>2}]  {codice:<8}  {listino:<8}  {comune:<18}  {titolo}  {prezzo}{foto_warn}")
 
     print()
     print("  Digita i numeri degli annunci (es: 1,3  oppure  1 3)")
@@ -192,7 +265,7 @@ def _seleziona(annunci):
 # Utilità disegno
 # ---------------------------------------------------------------------------
 PAGE_W, PAGE_H = A4
-MAR = 13 * mm
+MAR = 11 * mm   # margine sicuro per stampante
 
 def _rounded_rect(c, x, y, w, h, r, fill_color, stroke_color=None, lw=0.4):
     c.saveState()
@@ -210,8 +283,8 @@ def _badge(c, x, y, text, bg=None, fg=None, fs=7.5):
     fg = fg or C_ACCENT
     px, py = 5, 2.5
     c.saveState()
-    c.setFont("Helvetica", fs)
-    tw = c.stringWidth(text, "Helvetica", fs)
+    c.setFont(FONT_REGULAR, fs)
+    tw = c.stringWidth(text, FONT_REGULAR, fs)
     bw = tw + px * 2
     bh = fs + py * 2
     _rounded_rect(c, x, y - py, bw, bh, 3, bg)
@@ -222,7 +295,6 @@ def _badge(c, x, y, text, bg=None, fg=None, fs=7.5):
 
 def _fit_image_cover(c, img_path, x, y, w, h):
     """Disegna immagine con cover-fit (centra e ritaglia)."""
-    import io
     try:
         img = Image.open(img_path).convert("RGB")
         iw, ih = img.size
@@ -240,21 +312,37 @@ def _fit_image_cover(c, img_path, x, y, w, h):
         c.setFillColor(C_BG_ELEV)
         c.rect(x, y, w, h, fill=1, stroke=0)
         c.setFillColor(C_TEXT_TER)
-        c.setFont("Helvetica", 8)
+        c.setFont(FONT_REGULAR, 8)
         c.drawCentredString(x + w / 2, y + h / 2, "Foto non disponibile")
         c.restoreState()
 
-def _make_qr_buf(text):
-    import io
+def _make_qr_buf(url):
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,
                        box_size=10, border=2)
-    qr.add_data(text)
+    qr.add_data(url)
     qr.make(fit=True)
     img = qr.make_image(fill_color="#1E4E8C", back_color="white")
     buf = io.BytesIO()
     img.save(buf, "PNG")
     buf.seek(0)
     return buf
+
+def _draw_logo(c, x, y, size):
+    """Disegna il logo PNG trasparente centrato in un quadrato size×size."""
+    if not os.path.isfile(LOGO_PATH):
+        return
+    try:
+        c.drawImage(LOGO_PATH, x, y, width=size, height=size,
+                    preserveAspectRatio=True, mask="auto")
+    except Exception:
+        pass
+
+def _divider(c, y):
+    c.saveState()
+    c.setStrokeColor(C_DIVIDER)
+    c.setLineWidth(0.5)
+    c.line(MAR, y, PAGE_W - MAR, y)
+    c.restoreState()
 
 # ---------------------------------------------------------------------------
 # Generazione PDF
@@ -267,15 +355,21 @@ def _genera_pdf(annuncio, out_dir):
     tipo     = meta.get("tipo",              "")
     prezzo   = meta.get("prezzo",            "")
     mq       = meta.get("mq",               "")
-    locali   = meta.get("locali",           "")
-    bagni    = meta.get("bagni",            "")
-    piano    = meta.get("piano",            "")
-    asc      = meta.get("ascensore",        "")
-    classe_e = meta.get("classe_energetica","")
-    terrazzo = meta.get("terrazzo",         "")
-    posto    = meta.get("posto_auto",       "")
+    locali   = meta.get("locali",            meta.get("camere", ""))
+    bagni    = meta.get("bagni",             "")
+    piano    = meta.get("piano",             "")
+    asc      = meta.get("ascensore",         "")
+    classe_e = meta.get("classe_energetica", "")
+    terrazzo = meta.get("terrazzo",          "")
+    posto    = meta.get("posto_auto",        "")
+    zona     = meta.get("zona",              "")
     listino  = annuncio["tipo_listino"]
     comune   = annuncio["comune"].title()
+
+    # Avviso foto
+    n_foto = len(annuncio["foto"])
+    if n_foto < 3:
+        print(f"\n  ⚠  Attenzione: solo {n_foto} foto per {codice} — layout adattato.")
 
     safe = titolo.replace(" ", "_").replace("/", "-")[:40]
     out_path = os.path.join(out_dir, f"{codice}_{safe}.pdf")
@@ -284,48 +378,47 @@ def _genera_pdf(annuncio, out_dir):
     c.setTitle(f"{titolo} — {AGENZIA_NOME}")
     c.setAuthor(AGENZIA_NOME)
 
-    # --- SFONDO -------------------------------------------------------
+    # --- SFONDO -----------------------------------------------------------
     c.setFillColor(C_BG)
     c.rect(0, 0, PAGE_W, PAGE_H, fill=1, stroke=0)
 
-    # --- HEADER -------------------------------------------------------
-    HDR_H = 21 * mm
-    c.setFillColor(C_ACCENT)
-    c.rect(0, PAGE_H - HDR_H, PAGE_W, HDR_H, fill=1, stroke=0)
+    # --- HEADER (fascia blu sottile) --------------------------------------
+    HDR_H  = 13 * mm
+    hdr_y  = PAGE_H - HDR_H
 
-    LOGO_SZ = 13 * mm
-    logo_y = PAGE_H - HDR_H + (HDR_H - LOGO_SZ) / 2
-    if os.path.isfile(LOGO_PATH):
-        c.saveState()
-        c.setFillColor(white)
-        c.roundRect(MAR - 1, logo_y - 1, LOGO_SZ + 2, LOGO_SZ + 2, 2, fill=1, stroke=0)
-        c.drawImage(LOGO_PATH, MAR, logo_y, width=LOGO_SZ, height=LOGO_SZ,
-                    preserveAspectRatio=True, mask="auto")
-        c.restoreState()
-    ag_x = MAR + LOGO_SZ + 4 * mm
-    ag_mid = PAGE_H - HDR_H + HDR_H / 2
+    c.setFillColor(C_ACCENT)
+    c.rect(0, hdr_y, PAGE_W, HDR_H, fill=1, stroke=0)
+
+    # Logo
+    LOGO_SZ = 9 * mm
+    logo_y  = hdr_y + (HDR_H - LOGO_SZ) / 2
+    _draw_logo(c, MAR, logo_y, LOGO_SZ)
+
+    # Nome agenzia
+    ag_x   = MAR + LOGO_SZ + 3 * mm
+    ag_mid = hdr_y + HDR_H / 2
     c.setFillColor(white)
-    c.setFont("Helvetica-Bold", 11)
+    c.setFont(FONT_BOLD, 9.5)
     c.drawString(ag_x, ag_mid + 1.5, AGENZIA_NOME.upper())
-    c.setFont("Helvetica", 7)
+    c.setFont(FONT_REGULAR, 6.5)
     c.setFillColor(C_ACCENT_LIGHT)
-    c.drawString(ag_x, ag_mid - 8, AGENZIA_WEB)
+    c.drawString(ag_x, ag_mid - 7, AGENZIA_WEB)
 
     # Badge VENDITA/AFFITTO
     btxt = "VENDITA" if listino == "vendite" else "AFFITTO"
-    c.setFont("Helvetica-Bold", 7.5)
-    btw = c.stringWidth(btxt, "Helvetica-Bold", 7.5) + 10
-    bth = 12
-    bx  = PAGE_W - MAR - btw
-    by  = PAGE_H - HDR_H + (HDR_H - bth) / 2
-    _rounded_rect(c, bx, by, btw, bth, 3, white, C_ACCENT_LIGHT, 0.6)
+    c.setFont(FONT_BOLD, 7)
+    btw  = c.stringWidth(btxt, FONT_BOLD, 7) + 10
+    bth  = 11
+    bx   = PAGE_W - MAR - btw
+    by   = hdr_y + (HDR_H - bth) / 2
+    _rounded_rect(c, bx, by, btw, bth, 3, white, None)
     c.setFillColor(C_ACCENT)
     c.drawString(bx + 5, by + 2.5, btxt)
 
-    cur_y = PAGE_H - HDR_H
+    cur_y = hdr_y
 
-    # --- FOTO PRINCIPALE ----------------------------------------------
-    FOTO_H = 70 * mm
+    # --- FOTO PRINCIPALE --------------------------------------------------
+    FOTO_H = 68 * mm
     foto_y = cur_y - FOTO_H
 
     if annuncio["foto"]:
@@ -333,178 +426,184 @@ def _genera_pdf(annuncio, out_dir):
     else:
         c.setFillColor(C_BG_ELEV)
         c.rect(0, foto_y, PAGE_W, FOTO_H, fill=1, stroke=0)
-
-    # Overlay sfumato in basso
-    c.saveState()
-    c.setFillColor(HexColor("#0D1117"))
-    c.setFillAlpha(0.5)
-    c.rect(0, foto_y, PAGE_W, 22 * mm, fill=1, stroke=0)
-    c.restoreState()
-
-    # Codice annuncio sull'overlay
-    c.saveState()
-    c.setFillColor(white)
-    c.setFillAlpha(0.65)
-    c.setFont("Helvetica", 7.5)
-    c.drawString(MAR, foto_y + 5.5 * mm, codice)
-    c.restoreState()
+        c.setFillColor(C_TEXT_TER)
+        c.setFont(FONT_REGULAR, 9)
+        c.drawCentredString(PAGE_W / 2, foto_y + FOTO_H / 2, "Foto non disponibile")
 
     cur_y = foto_y
 
-    # --- TITOLO -------------------------------------------------------
-    P = 4.5 * mm
-    cur_y -= P
+    # --- SEZIONE TITOLO ---------------------------------------------------
+    cur_y -= 5 * mm
 
-    # Tipo · Comune
-    c.setFont("Helvetica", 7.5)
+    # Tipo · Zona
+    zona_display = zona if zona else comune
+    tc = f"{tipo.upper()}  ·  {zona_display.upper()}" if tipo else zona_display.upper()
+    c.setFont(FONT_BOLD, 7)
     c.setFillColor(C_ACCENT)
-    tc = f"{tipo.upper()}  ·  {comune.upper()}" if tipo else comune.upper()
-    c.drawString(MAR, cur_y - 9, tc)
+    c.drawString(MAR, cur_y - 8, tc)
     cur_y -= 12
 
     # Titolo
-    c.setFont("Helvetica-Bold", 15)
+    c.setFont(FONT_BOLD, 14)
     c.setFillColor(C_TEXT_PRI)
-    for ln in textwrap.wrap(titolo, 44):
-        c.drawString(MAR, cur_y - 13, ln)
-        cur_y -= 16
+    righe_titolo = textwrap.wrap(titolo, 46)
+    for ln in righe_titolo:
+        c.drawString(MAR, cur_y - 12, ln)
+        cur_y -= 15
 
     # Prezzo
     cur_y -= 1
-    c.setFont("Helvetica-Bold", 17)
+    c.setFont(FONT_BOLD, 16)
     c.setFillColor(C_ACCENT)
-    c.drawString(MAR, cur_y - 14, prezzo if prezzo else "Prezzo su richiesta")
-    cur_y -= 18
+    c.drawString(MAR, cur_y - 13, prezzo if prezzo else "Prezzo su richiesta")
+    cur_y -= 17
 
-    # Linea
-    cur_y -= 2
-    c.setStrokeColor(C_DIVIDER)
-    c.setLineWidth(0.5)
-    c.line(MAR, cur_y, PAGE_W - MAR, cur_y)
+    # Divisore
     cur_y -= 3
+    _divider(c, cur_y)
+    cur_y -= 4
 
-    # --- GRIGLIA DATI -------------------------------------------------
+    # --- GRIGLIA DATI -----------------------------------------------------
     GRID_H = 15 * mm
     grid_y = cur_y - GRID_H
 
-    c.setFillColor(C_BG_ELEV)
-    c.rect(MAR, grid_y, PAGE_W - 2 * MAR, GRID_H, fill=1, stroke=0)
+    _rounded_rect(c, MAR, grid_y, PAGE_W - 2 * MAR, GRID_H, 4, C_BG_ELEV)
 
-    items = [("MQ", mq), ("LOCALI", locali), ("BAGNI", bagni),
-             ("PIANO", piano), ("CLASSE E.", classe_e), ("ASCENS.", asc.upper() if asc else "")]
-    items = [(l, v) for l, v in items if v]
+    items = []
+    if mq:        items.append(("MQ",         mq))
+    if locali:    items.append(("LOCALI",      locali))
+    if bagni:     items.append(("BAGNI",       bagni))
+    if piano:     items.append(("PIANO",       piano))
+    if classe_e:  items.append(("CLASSE EN.",  classe_e))
+    if asc:       items.append(("ASCENSORE",   asc.upper()))
 
     if items:
         cw = (PAGE_W - 2 * MAR) / len(items)
         for i, (lbl, val) in enumerate(items):
             cx = MAR + cw * i + cw / 2
-            c.setFont("Helvetica-Bold", 10)
+            c.setFont(FONT_BOLD, 10)
             c.setFillColor(C_TEXT_PRI)
             c.drawCentredString(cx, grid_y + GRID_H / 2 + 1.5, val)
-            c.setFont("Helvetica", 6)
+            c.setFont(FONT_REGULAR, 6)
             c.setFillColor(C_TEXT_TER)
-            c.drawCentredString(cx, grid_y + 3, lbl)
+            c.drawCentredString(cx, grid_y + 3.5, lbl)
             if i < len(items) - 1:
                 c.setStrokeColor(C_DIVIDER)
                 c.setLineWidth(0.3)
-                c.line(MAR + cw * (i + 1), grid_y + 3,
-                       MAR + cw * (i + 1), grid_y + GRID_H - 3)
+                c.line(MAR + cw * (i + 1), grid_y + 4,
+                       MAR + cw * (i + 1), grid_y + GRID_H - 4)
 
-    cur_y = grid_y - 2
+    cur_y = grid_y - 3
 
-    # Badges facoltativi
+    # --- BADGE OPZIONALI --------------------------------------------------
     badges = []
-    if terrazzo and terrazzo.lower() in ("sì", "si"):
+    if terrazzo and terrazzo.lower() in ("sì", "si", "yes"):
         badges.append("Terrazzo")
-    if posto and posto.lower() in ("sì", "si"):
+    if posto and posto.lower() in ("sì", "si", "yes"):
         badges.append("Posto auto")
+
     if badges:
         cur_y -= 4
         bx_ = MAR
         for b in badges:
             bx_ += _badge(c, bx_, cur_y - 7, b) + 4
-        cur_y -= 13
+        cur_y -= 14
 
-    # Linea
+    # Divisore
     cur_y -= 4
-    c.setStrokeColor(C_DIVIDER)
-    c.setLineWidth(0.5)
-    c.line(MAR, cur_y, PAGE_W - MAR, cur_y)
-    cur_y -= 4
+    _divider(c, cur_y)
+    cur_y -= 5
 
-    # --- DESCRIZIONE --------------------------------------------------
-    FOOTER_RSV = 31 * mm
+    # --- DESCRIZIONE ------------------------------------------------------
+    # Calcola spazio disponibile: lascia posto a miniature + footer
+    MINI_H     = 20 * mm
+    FOOTER_H   = 24 * mm
+    FOOTER_Y   = MAR * 0.6
+    avail_desc = cur_y - FOOTER_Y - FOOTER_H - MINI_H - 8 * mm
+    max_lines  = max(2, int(avail_desc / 11))
+
     if desc:
-        avail_h = cur_y - FOOTER_RSV - 6 * mm
-        max_lines = max(2, int(avail_h / 11.5))
-        wrapped = textwrap.wrap(desc, 68)
+        wrapped = textwrap.wrap(desc, 70)
         if len(wrapped) > max_lines:
             wrapped = wrapped[:max_lines - 1]
             last = wrapped[-1]
-            if len(last) > 65:
-                last = last[:64]
+            if len(last) > 68:
+                last = last[:67]
             wrapped[-1] = last + "…"
-        c.setFont("Helvetica", 8.5)
+        c.setFont(FONT_REGULAR, 8.5)
         c.setFillColor(C_TEXT_SEC)
         for i, ln in enumerate(wrapped):
-            c.drawString(MAR, cur_y - 10 - i * 11.5, ln)
-        cur_y = cur_y - 10 - len(wrapped) * 11.5 - 3
+            c.drawString(MAR, cur_y - 10 - i * 11, ln)
+        cur_y = cur_y - 10 - len(wrapped) * 11 - 4
 
-    # --- MINIATURE EXTRA (max 3) --------------------------------------
-    MINI_H = 17 * mm
+    # --- MINIATURE (foto 2, 3, 4) ----------------------------------------
     extra = annuncio["foto"][1:4]
-    if extra and cur_y - FOOTER_RSV > MINI_H + 4:
+    if extra:
         cur_y -= 3
-        gap  = 2 * mm
+        gap    = 2 * mm
         mini_w = (PAGE_W - 2 * MAR - gap * (len(extra) - 1)) / len(extra)
+        mini_y = FOOTER_Y + FOOTER_H + 4 * mm
         for j, fp in enumerate(extra):
             mx = MAR + (mini_w + gap) * j
-            my = cur_y - MINI_H
-            _fit_image_cover(c, fp, mx, my, mini_w, MINI_H)
+            _fit_image_cover(c, fp, mx, mini_y, mini_w, MINI_H)
             c.saveState()
             c.setStrokeColor(C_DIVIDER)
             c.setLineWidth(0.3)
-            c.rect(mx, my, mini_w, MINI_H, fill=0, stroke=1)
+            c.rect(mx, mini_y, mini_w, MINI_H, fill=0, stroke=1)
             c.restoreState()
-        cur_y = cur_y - MINI_H - 3
 
-    # --- FOOTER -------------------------------------------------------
-    FTR_H = 27 * mm
-    ftr_y = MAR * 0.7
-
-    c.setFillColor(C_ACCENT)
-    c.rect(0, ftr_y, PAGE_W, FTR_H, fill=1, stroke=0)
+    # --- FOOTER (leggero, testo su sfondo pagina) -------------------------
+    # Linea di separazione blu sottile
+    footer_top = FOOTER_Y + FOOTER_H
+    c.saveState()
+    c.setStrokeColor(C_ACCENT)
+    c.setLineWidth(0.8)
+    c.line(0, footer_top, PAGE_W, footer_top)
+    c.restoreState()
 
     # QR code
-    QR_SZ = 19 * mm
-    qr_x = PAGE_W - MAR - QR_SZ
-    qr_y = ftr_y + (FTR_H - QR_SZ) / 2
+    QR_SZ = 18 * mm
+    qr_x  = PAGE_W - MAR - QR_SZ
+    qr_y  = FOOTER_Y + (FOOTER_H - QR_SZ) / 2
     try:
-        qr_buf = _make_qr_buf(f"Rif. {codice} — {AGENZIA_WEB}")
+        qr_url = _build_annuncio_url(annuncio, meta)
+        qr_buf = _make_qr_buf(qr_url)
         c.saveState()
-        c.setFillColor(white)
-        c.roundRect(qr_x - 2, qr_y - 2, QR_SZ + 4, QR_SZ + 4, 2, fill=1, stroke=0)
+        _rounded_rect(c, qr_x - 2, qr_y - 2, QR_SZ + 4, QR_SZ + 4, 2, C_BG_ELEV)
         c.drawImage(ImageReader(qr_buf), qr_x, qr_y, width=QR_SZ, height=QR_SZ)
         c.restoreState()
     except Exception:
         pass
 
-    # Contatti
-    fc_x = MAR
-    fc_top = ftr_y + FTR_H - 2 * mm
-    c.setFillColor(white)
-    c.setFont("Helvetica-Bold", 10)
-    c.drawString(fc_x, fc_top - 10, AGENZIA_NOME.upper())
-    c.setFont("Helvetica", 7.5)
-    c.setFillColor(C_ACCENT_LIGHT)
-    c.drawString(fc_x, fc_top - 17, AGENZIA_TEL)
-    c.drawString(fc_x, fc_top - 23.5, AGENZIA_EMAIL)
-    c.drawString(fc_x, fc_top - 30, AGENZIA_INDIRIZZO)
+    # Colonna sinistra: logo + nome agenzia
+    LOGO_FTR = 10 * mm
+    logo_ftr_y = FOOTER_Y + (FOOTER_H - LOGO_FTR) / 2 + 4
+    _draw_logo(c, MAR, logo_ftr_y, LOGO_FTR)
 
-    # Rif. codice in basso a sinistra
-    c.setFillColor(HexColor("#7A9CC4"))
-    c.setFont("Helvetica", 6.5)
-    c.drawString(fc_x, ftr_y + 2, f"Rif. {codice}")
+    col1_x = MAR + LOGO_FTR + 3 * mm
+    top_y  = FOOTER_Y + FOOTER_H - 4 * mm
+
+    c.setFont(FONT_BOLD, 9)
+    c.setFillColor(C_TEXT_PRI)
+    c.drawString(col1_x, top_y - 9, AGENZIA_NOME.upper())
+
+    c.setFont(FONT_REGULAR, 7)
+    c.setFillColor(C_TEXT_SEC)
+    c.drawString(col1_x, top_y - 17, f"Tel. {AGENZIA_TEL}  ·  Cell. {AGENZIA_MOBILE}")
+    c.drawString(col1_x, top_y - 24.5, AGENZIA_EMAIL)
+
+    # Colonna destra: indirizzo + orari (prima del QR)
+    col2_x = PAGE_W / 2 + 2 * mm
+    c.setFont(FONT_REGULAR, 7)
+    c.setFillColor(C_TEXT_SEC)
+    c.drawString(col2_x, top_y - 9,    AGENZIA_INDIRIZZO)
+    c.drawString(col2_x, top_y - 17,   AGENZIA_ORARI)
+
+    # Rif. codice in basso a sinistra + URL
+    c.setFont(FONT_REGULAR, 6)
+    c.setFillColor(C_TEXT_TER)
+    c.drawString(MAR, FOOTER_Y + 2.5, f"Rif. {codice}")
+    c.drawRightString(PAGE_W - MAR, FOOTER_Y + 2.5, AGENZIA_WEB)
 
     c.save()
     return out_path
@@ -514,6 +613,9 @@ def _genera_pdf(annuncio, out_dir):
 # ---------------------------------------------------------------------------
 def main():
     os.makedirs(STAMPA_DIR, exist_ok=True)
+    print()
+    print("  Caricamento font...")
+    _load_fonts()
     print()
     print("  Scansione annunci in corso...")
     annunci = _scan_annunci()
@@ -534,7 +636,9 @@ def main():
             print(f"  ✓")
             generati.append(out)
         except Exception as e:
+            import traceback
             print(f"  ✗  Errore: {e}")
+            traceback.print_exc()
 
     print()
     if generati:
