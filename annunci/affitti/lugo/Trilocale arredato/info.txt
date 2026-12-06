@@ -1,0 +1,17 @@
+codice: ILA001
+titolo: Trilocale arredato
+tipo: Trilocale
+prezzo: € 580
+mq: 80
+locali: 3
+bagni: 1
+piano: Primo piano
+ascensore: no
+classe_energetica: D
+terrazzo: no
+posto_auto: no
+zona: Via Acquacalda
+lat: 
+lng: 
+---
+Appartamento al primo e ultimo piano con posto auto. Soggiorno con cucina, bagno, cantina, due camere da letto. Disponibile da febbraio 2027
