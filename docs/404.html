@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Idea Immobiliare</title>
+  <script>
+    // Reindirizza /vendite/index.html → /#/vendite, ecc.
+    var path = window.location.pathname
+      .replace('/idea-immobiliare', '')
+      .replace('/index.html', '')
+      .replace(/\/$/, '');
+    var base = '/idea-immobiliare/';
+    if (path && path !== '/') {
+      window.location.replace(base + '#' + path);
+    } else {
+      window.location.replace(base);
+    }
+  </script>
+</head>
+<body></body>
+</html>
